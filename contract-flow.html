@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ContractFlow — زونکن</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #f9fafb; }
+      body { font-family: "Vazirmatn", sans-serif; font-size: 1rem; line-height: 1.6; }
+      button { font-family: inherit; cursor: pointer; }
+      img { display: block; max-width: 100%; }
+
+      :root {
+        --accent: #fcc015;
+        --accent-hover: #ffd84d;
+        --accent-subtle: rgba(252,192,21,0.08);
+        --error: #ef4444;
+        --success: #079455;
+        --border-card: #e9eaeb;
+        --radius-sm: 8px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+        --radius-full: 9999px;
+      }
+
+      /* ── App root ─────────────────────────────────────────────────── */
+      #app {
+        width: 100%;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* ── .cf — the ContractFlow shell ─────────────────────────────── */
+      /* Mirrors original ContractFlow.vue exactly:
+         fills browser body, centers StepTemplates, StepForm fills it */
+      .cf {
+        width: 100%;
+        height: 100%;
+        background: #f9fafb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* ── cf transitions ───────────────────────────────────────────── */
+      .cf-fade-enter-active { transition: opacity 0.22s ease; }
+      .cf-fade-leave-active { transition: opacity 0.18s ease; }
+      .cf-fade-enter-from, .cf-fade-leave-to { opacity: 0; }
+
+      .cf__overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        background: rgba(52, 64, 84, 0.55);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+      .cf__modal-wrap { width: 100%; max-width: 400px; position: relative; }
+
+      .cf-modal-enter-active { transition: opacity 0.2s ease; }
+      .cf-modal-leave-active { transition: opacity 0.18s ease; }
+      .cf-modal-enter-from, .cf-modal-leave-to { opacity: 0; }
+
+      .cf-modal-swap-enter-active { transition: opacity 0.18s ease, transform 0.18s ease; }
+      .cf-modal-swap-leave-active { transition: opacity 0.12s ease; }
+      .cf-modal-swap-enter-from { opacity: 0; transform: translateY(8px); }
+      .cf-modal-swap-leave-to { opacity: 0; }
+
+      .cf__success {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        background: #f2f4f7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem;
+      }
+      .cf-success-enter-active { transition: opacity 0.25s ease, transform 0.25s ease; }
+      .cf-success-leave-active { transition: opacity 0.2s ease; }
+      .cf-success-enter-from { opacity: 0; transform: translateY(16px); }
+      .cf-success-leave-to { opacity: 0; }
+
+      /* ── BaseButton ───────────────────────────────────────────────── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.375rem;
+        border: none;
+        border-radius: var(--radius-sm);
+        font-family: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
+        text-decoration: none;
+        white-space: nowrap;
+      }
+      .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+      .btn--primary { background: var(--accent); color: #1a1a1a; }
+      .btn--primary:hover { background: var(--accent-hover); }
+      .btn--primary:active { transform: scale(0.97); }
+      .btn--ghost {
+        background: transparent;
+        color: #667085;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+      }
+      .btn--ghost:hover { color: #344054; }
+      .btn--sm  { font-size: 0.875rem; padding: 0.5rem 1rem; }
+      .btn--md  { font-size: 0.9375rem; padding: 0.625rem 1.25rem; border-radius: var(--radius-md); }
+      .btn--lg  { font-size: 1rem; padding: 0.75rem 1.5rem; border-radius: var(--radius-md); width: 100%; }
+      .btn--loading { opacity: 0.6; cursor: not-allowed; pointer-events: none; }
+      .btn__inner { display: inline-flex; align-items: center; gap: 6px; }
+      .btn__dots { display: inline-flex; align-items: center; gap: 5px; }
+      .btn__dots span {
+        display: block; width: 6px; height: 6px;
+        border-radius: 9999px; background: #1a1a1a;
+        animation: btn-pulse 1.2s ease-in-out infinite;
+      }
+      .btn__dots span:nth-child(1) { animation-delay: 0s; }
+      .btn__dots span:nth-child(2) { animation-delay: 0.2s; }
+      .btn__dots span:nth-child(3) { animation-delay: 0.4s; }
+      @keyframes btn-pulse {
+        0%, 80%, 100% { opacity: 0.3; transform: scale(0.7); }
+        40%            { opacity: 1;   transform: scale(1); }
+      }
+
+      /* ── field-input (used in StepEmail) ─────────────────────────── */
+      .field-input {
+        width: 100%;
+        padding: 0.625rem 0.875rem;
+        border: 1px solid #d5d7da;
+        border-radius: var(--radius-sm);
+        font-size: 0.9375rem;
+        font-family: inherit;
+        color: #717680;
+        background: #fff;
+        text-align: right;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      .field-input::placeholder { color: #717680; }
+      .field-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(252,192,21,0.12); }
+      .field-input--error { border-color: var(--error); }
+
+      /* ── StepTemplates (.st) ──────────────────────────────────────── */
+      .st {
+        display: flex;
+        flex-direction: column;
+        width: 408px;
+        max-width: calc(100% - 2rem);
+        background: #fff;
+        direction: rtl;
+        border-radius: 1rem;
+        padding: 2rem 1.75rem;
+        box-shadow: 0 1px 2px 0 #d0d5dd;
+        position: relative;
+      }
+      .st__header { margin-bottom: 1.25rem; text-align: center; }
+      .st__title { font-size: 1.125rem; font-weight: 700; color: #101828; margin-bottom: 0.25rem; }
+      .st__sub { font-size: 0.875rem; color: #667085; }
+      .st__list { display: flex; flex-direction: column; gap: 0.625rem; margin-bottom: 1.25rem; }
+
+      .st__item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem;
+        flex-direction: row-reverse;
+        gap: 0.75rem;
+        border-radius: 0.75rem;
+        border: 2px solid #e9eaeb;
+        background: #fff;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background 0.15s ease, transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.18s ease;
+        text-align: right;
+        width: 100%;
+      }
+      .st__item:hover { border-color: var(--accent); }
+      .st__item--active { border: 2px solid var(--accent); }
+      .st__item--luring {
+        border: 2px solid var(--accent);
+        box-shadow: 0 0 0 4px rgba(252,192,21,0.22);
+        animation: st-lure-pulse 1.1s ease-in-out infinite;
+      }
+      .st__item--claimed { animation: st-claim 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+
+      .st__item-info { display: flex; flex-direction: column; flex: 1; gap: 0.25rem; }
+      .st__item-name { font-size: 0.875rem; font-weight: 500; color: #414651; }
+      .st__item-meta { display: flex; align-items: center; gap: 0.375rem; color: #535862; font-size: 0.875rem; }
+      .st__badge { display: inline-flex; align-items: center; gap: 3px; }
+      .st__dot { color: #d5d7da; }
+      .st__item-icon { flex-shrink: 0; opacity: 0.7; }
+
+      .st__cta {
+        width: 100%;
+        transition: opacity 0.2s ease, background 0.2s ease, transform 0.15s ease;
+      }
+      .st__cta--locked { opacity: 0.38 !important; pointer-events: none; }
+      .st__cta--ready { animation: st-cta-ready 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+
+      .st__cursor {
+        position: absolute;
+        pointer-events: none;
+        z-index: 20;
+        transition: left 0.4s cubic-bezier(0.25,0.46,0.45,0.94), top 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+        filter: drop-shadow(0 1px 4px rgba(0,0,0,0.22));
+      }
+      .st-cursor-enter-active { transition: opacity 0.28s ease; }
+      .st-cursor-leave-active { transition: opacity 0.22s ease; }
+      .st-cursor-enter-from, .st-cursor-leave-to { opacity: 0; }
+
+      @keyframes st-lure-pulse {
+        0%   { box-shadow: 0 0 0 4px rgba(252,192,21,0.22); }
+        50%  { box-shadow: 0 0 0 7px rgba(252,192,21,0.34); }
+        100% { box-shadow: 0 0 0 4px rgba(252,192,21,0.22); }
+      }
+      @keyframes st-claim {
+        0%   { transform: scale(1);    box-shadow: 0 0 0 3px rgba(252,192,21,0.15); }
+        40%  { transform: scale(1.03); box-shadow: 0 0 0 10px rgba(252,192,21,0.32); }
+        100% { transform: scale(1);    box-shadow: 0 0 0 3px rgba(252,192,21,0.15); }
+      }
+      @keyframes st-cta-ready {
+        0%   { transform: scale(1); }
+        50%  { transform: scale(1.03); }
+        100% { transform: scale(1); }
+      }
+
+      /* ── StepForm (.sf) ──────────────────────────────────────────── */
+      /* StepForm fills entire .cf shell — NOT centered */
+      .sf {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        direction: rtl;
+        overflow: hidden;
+        /* When .sf is a direct child of .cf (absolute/flex), fill it */
+        position: absolute;
+        inset: 0;
+      }
+      .sf__page-header { flex-shrink: 0; padding: 1.25rem 1.75rem 1rem; text-align: right; }
+      .sf__title { font-size: 1.25rem; font-weight: 700; color: #181d27; margin-bottom: 0.25rem; }
+      .sf__sub { font-size: 1.125rem; color: #535862; }
+      .sf__card {
+        flex: 1;
+        background: #fff;
+        border: 1px solid #e4e7ec;
+        border-radius: 0.75rem;
+        margin: 0 1.875rem 1rem;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .sf__fields {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.25rem 1.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-height: 0;
+      }
+      .sf__fields::-webkit-scrollbar { width: 4px; }
+      .sf__fields::-webkit-scrollbar-track { background: transparent; }
+      .sf__fields::-webkit-scrollbar-thumb { background: #e4e7ec; border-radius: 4px; }
+      .sf__field { display: flex; flex-direction: column; gap: 5px; }
+      .sf__label { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.875rem; font-weight: 500; color: #414651; }
+      .sf__req { display: inline-flex; position: relative; top: -2px; align-items: center; }
+      .sf__req-icon { color: var(--accent); flex-shrink: 0; }
+      .sf__footer {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        flex-direction: row-reverse;
+        justify-content: space-between;
+        padding: 0.25rem 1.875rem 1rem;
+      }
+
+      /* ── bih: BaseInputWithHint ───────────────────────────────────── */
+      .bih { width: 100%; }
+      .bih__wrap { position: relative; display: flex; align-items: center; }
+      .bih__input {
+        width: 100%;
+        padding: 0.625rem 0.875rem;
+        border: 1px solid #d5d7da;
+        border-radius: var(--radius-sm);
+        font-size: 1rem;
+        font-family: inherit;
+        color: #717680;
+        background: #fff;
+        text-align: right;
+        resize: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        box-sizing: border-box;
+      }
+      .bih__input::placeholder { color: #717680; }
+      .bih__input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(252,192,21,0.12); }
+      .bih__input--has-icon { padding-left: 2.25rem; }
+      .bih__input--textarea { min-height: 5rem; line-height: 1.6; display: block; }
+      .bih--error .bih__input { border-color: var(--error); }
+      .bih--error .bih__input:focus { box-shadow: 0 0 0 3px rgba(239,68,68,0.1); }
+      .bih__icon { position: absolute; left: 0.625rem; top: 50%; transform: translateY(-50%); display: flex; align-items: center; cursor: default; z-index: 1; }
+      .bih__status { position: absolute; left: 0.625rem; top: 50%; transform: translateY(-50%); display: flex; align-items: center; pointer-events: none; }
+      .bih__sub { height: 20px; margin-top: 3px; overflow: hidden; }
+      .bih__sub-text { display: flex; align-items: center; gap: 4px; font-size: 11px; font-family: inherit; line-height: 20px; text-align: right; direction: rtl; }
+      .bih__sub-text--error { color: var(--error); }
+      .bih__sub-text--hint  { color: #98a2b3; }
+      .bih__sub-text--empty { visibility: hidden; }
+
+      .bih__select {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0.625rem 0.875rem;
+        border: 1px solid #d5d7da; border-radius: var(--radius-sm);
+        background: #fff; cursor: pointer; user-select: none; direction: rtl;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .bih__select--open { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(252,192,21,0.12); }
+      .bih--error .bih__select { border-color: var(--error); }
+      .bih__select-value { font-size: 1rem; font-family: inherit; color: #101828; }
+      .bih__select-value--placeholder { color: #717680; }
+      .bih__select-chevron { flex-shrink: 0; transition: transform 0.2s ease; }
+      .bih__select-chevron--open { transform: rotate(180deg); }
+      .bih__dropdown {
+        position: fixed; background: #fff; border: 1px solid #e4e7ec; border-radius: 0.625rem;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12), 0 2px 6px rgba(0,0,0,0.06);
+        overflow: hidden; padding: 4px 0; z-index: 9999;
+      }
+      .bih__option { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0.625rem 0.875rem; background: none; border: none; font-size: 0.875rem; font-family: inherit; color: #101828; cursor: pointer; text-align: right; direction: rtl; transition: background 0.1s ease; }
+      .bih__option:hover { background: #f9fafb; }
+      .bih__option--active { background: #fffbeb; font-weight: 600; }
+
+      /* ── StepEmail (.se) ──────────────────────────────────────────── */
+      .se {
+        background: #fff;
+        border-radius: 12px;
+        padding: 24px;
+        direction: rtl;
+        box-shadow: 0 20px 48px rgba(0,0,0,0.18);
+      }
+      .se__title { font-size: 1rem; font-weight: 600; color: #181d27; margin-bottom: 10px; text-align: center; }
+      .se__sub   { font-size: 0.875rem; color: #535862; line-height: 1.6; margin-bottom: 16px; text-align: center; }
+      .se__input {
+        width: 100%; padding: 10px 14px;
+        border: 1.5px solid #d0d5dd; border-radius: 8px;
+        font-size: 0.875rem; font-family: inherit; color: #101828;
+        background: #fff; text-align: left; margin-bottom: 4px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        box-sizing: border-box;
+      }
+      .se__input::placeholder { color: #98a2b3; }
+      .se__input:focus { outline: none; border-color: #fcc015; box-shadow: 0 0 0 3px rgba(252,192,21,0.12); }
+      .se__input--error { border-color: #ef4444; }
+      .se__input--error:focus { box-shadow: 0 0 0 3px rgba(239,68,68,0.1); }
+      .se__input:disabled { opacity: 0.5; cursor: default; }
+      .se__error { font-size: 0.75rem; color: #ef4444; text-align: right; margin-bottom: 8px; }
+      .se-err-enter-active { transition: opacity 0.15s ease, transform 0.15s ease; }
+      .se-err-leave-active { transition: opacity 0.1s ease; }
+      .se-err-enter-from   { opacity: 0; transform: translateY(-4px); }
+      .se-err-leave-to     { opacity: 0; }
+
+      /* ── StepOtp (.so) ────────────────────────────────────────────── */
+      .so {
+        background: #fff; border-radius: 12px;
+        padding: 24px; direction: rtl;
+        box-shadow: 0 20px 48px rgba(0,0,0,0.18);
+      }
+      .so__title { font-size: 1rem; font-weight: 600; color: #181d27; margin-bottom: 10px; text-align: center; }
+      .so__sub   { font-size: 0.875rem; color: #535862; line-height: 1.6; margin-bottom: 16px; text-align: center; }
+      .so__email { color: #344054; font-weight: 600; }
+      .so__otp { display: flex; justify-content: center; gap: 10px; margin-bottom: 8px; direction: ltr; }
+      .so__digit {
+        width: 52px; height: 60px;
+        border: 1.5px solid #d0d5dd; border-radius: 10px;
+        font-size: 26px; font-weight: 800; color: #fcc015;
+        text-align: center; background: #fff; font-family: inherit;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      .so__digit:focus { outline: none; border-color: #fcc015; box-shadow: 0 0 0 3px rgba(252,192,21,0.12); }
+      .so__digit--filled { border-color: #fcc015; background: #fffbeb; }
+      .so__digit:disabled { opacity: 0.5; cursor: default; }
+      .so__error { font-size: 0.75rem; color: #ef4444; text-align: center; margin-bottom: 8px; }
+      .so__resend { color: #535862; font-size: 0.875rem; margin-bottom: 18px; text-align: center; }
+      .so__resend-btn {
+        background: none; border: none; color: #535862; font-weight: 400;
+        font-size: 0.875rem; font-family: inherit; cursor: pointer;
+        padding: 0; margin-right: 4px;
+      }
+      .so__resend-btn:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 4px; }
+      .so__resend-btn:disabled { opacity: 0.4; cursor: default; }
+      .so-err-enter-active { transition: opacity 0.15s ease, transform 0.15s ease; }
+      .so-err-leave-active { transition: opacity 0.1s ease; }
+      .so-err-enter-from   { opacity: 0; transform: translateY(-4px); }
+      .so-err-leave-to     { opacity: 0; }
+
+      /* ── StepSuccess (.ss) ────────────────────────────────────────── */
+      .ss {
+        background: #fff; border-radius: 16px;
+        padding: 32px 28px 28px; direction: rtl; text-align: center;
+        width: 400px; max-width: 100%;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      }
+      .ss__check {
+        display: inline-flex; align-items: center; justify-content: center;
+        margin-bottom: 16px;
+        opacity: 0;
+        animation: ss-pop 0.45s cubic-bezier(0.34,1.56,0.64,1) 0s forwards;
+      }
+      .ss__check-circle {
+        stroke-dasharray: 64; stroke-dashoffset: 64;
+        animation: ss-draw 0.5s ease-out 0.2s forwards;
+      }
+      .ss__check-mark {
+        stroke-dasharray: 13; stroke-dashoffset: 13;
+        animation: ss-draw 0.3s ease-out 0.6s forwards;
+      }
+      .ss__title {
+        font-size: 1rem; font-weight: 700; color: #181d27; margin-bottom: 8px;
+        opacity: 0; animation: ss-rise 0.4s ease 0.35s forwards;
+      }
+      .ss__sub {
+        font-size: 0.875rem; color: #535862; line-height: 1.7; margin-bottom: 20px;
+        opacity: 0; animation: ss-rise 0.4s ease 0.45s forwards;
+      }
+      .ss__pdfs {
+        display: flex; align-items: flex-end; justify-content: center;
+        margin-top: 30px; margin-bottom: 30px; position: relative;
+        opacity: 0; animation: ss-rise 0.4s ease 0.55s forwards;
+      }
+      .ss__cta {
+        width: 100%;
+        opacity: 0; animation: ss-rise 0.4s ease 0.65s forwards;
+        /* secondary button style */
+        display: inline-flex; align-items: center; justify-content: center;
+        padding: 12px 18px; font-size: 1rem; font-family: inherit;
+        font-weight: 600; border: 1.5px solid #e4e7ec;
+        background: #fff; color: #344054; border-radius: 10px; cursor: pointer;
+        transition: opacity 0.15s ease, background 0.15s ease;
+      }
+      .ss__cta:hover { opacity: 0.9; background: rgba(242,242,242,0.2); }
+      @keyframes ss-pop {
+        0%   { opacity: 0; transform: scale(0.4); }
+        100% { opacity: 1; transform: scale(1); }
+      }
+      @keyframes ss-rise {
+        0%   { opacity: 0; transform: translateY(10px); }
+        100% { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes ss-draw { to { stroke-dashoffset: 0; } }
+
+      /* ── Responsive ───────────────────────────────────────────────── */
+      @media (max-width: 600px) {
+        .sf__page-header { padding: 0.75rem 1rem 0.625rem; }
+        .sf__title { font-size: 0.875rem; }
+        .sf__sub { font-size: 0.75rem; }
+        .sf__card { margin: 0 0.75rem 0.625rem; border-radius: 0.5rem; }
+        .sf__fields { padding: 0.75rem 0.875rem; gap: 0.5rem; }
+        .sf__footer { padding: 0.375rem 0.75rem 0.625rem; }
+        .sf__label { font-size: 0.6875rem; }
+        .st { padding: 1.25rem 1rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <script>
+      const {
+        createApp, ref, computed, watch,
+        onMounted, onUnmounted, nextTick,
+      } = Vue;
+
+      /* ─────────────────────────────────────────────────────────────────
+         emitUrl — tells the parent iframe about URL changes
+      ───────────────────────────────────────────────────────────────── */
+      function emitUrl(url) {
+        window.parent?.postMessage({ type: "url-change", url }, "*");
+      }
+
+      /* ─────────────────────────────────────────────────────────────────
+         StepTemplates
+      ───────────────────────────────────────────────────────────────── */
+      const StepTemplates = {
+        emits: ["next"],
+        setup(_, { emit }) {
+          const templates = [
+            { id: "NDA",   name: "توافق‌نامه عدم افشای اطلاعات یکطرفه (NDA)" },
+            { id: "collab",name: "قرارداد همکاری پروژه‌ای" },
+            { id: "mou",   name: "تفاهم‌نامه همکاری" },
+          ];
+          const selected     = ref(null);
+          const luringIndex  = ref(-1);
+          const claimedIndex = ref(-1);
+          const ctaClicked   = ref(false);
+          const firstClick   = ref(false);
+          const rootEl       = ref(null);
+
+          const showCursor = ref(false);
+          const cursorPos  = ref({ x: 82, y: 10 });
+          const cardKeyframes = [{ x:82,y:10 },{ x:68,y:30 },{ x:55,y:36 }];
+          const ctaKeyframes  = [{ x:55,y:36 },{ x:50,y:72 },{ x:50,y:82 }];
+          let cursorFrame = 0, cursorTimer = null;
+
+          function animateCursor(frames) {
+            if (cursorFrame >= frames.length) return;
+            cursorPos.value = frames[cursorFrame++];
+            cursorTimer = setTimeout(() => animateCursor(frames), 400);
+          }
+          const cursorStyle = computed(() => ({ left: `${cursorPos.value.x}%`, top: `${cursorPos.value.y}%` }));
+
+          let lureTimer = null;
+          function startLure() {
+            showCursor.value = true; cursorFrame = 0;
+            animateCursor(cardKeyframes);
+            lureTimer = setTimeout(() => {
+              luringIndex.value = 0;
+              lureTimer = setTimeout(() => {
+                luringIndex.value = -1; showCursor.value = false;
+                lureTimer = setTimeout(() => {
+                  if (!firstClick.value) {
+                    showCursor.value = true; cursorFrame = 1;
+                    animateCursor(cardKeyframes);
+                    lureTimer = setTimeout(() => { luringIndex.value = 0; }, 450);
+                  }
+                }, 1100);
+              }, 1500);
+            }, 1050);
+          }
+
+          let ctaCursorTimer = null;
+          function stopLure() {
+            clearTimeout(cursorTimer); clearTimeout(lureTimer); clearTimeout(ctaCursorTimer);
+            luringIndex.value = -1; showCursor.value = false;
+          }
+          function startCtaCursor() {
+            if (ctaClicked.value) return;
+            showCursor.value = true; cursorFrame = 0;
+            animateCursor(ctaKeyframes);
+            ctaCursorTimer = setTimeout(() => {
+              showCursor.value = false;
+              ctaCursorTimer = setTimeout(() => { if (!ctaClicked.value) startCtaCursor(); }, 900);
+            }, 1800);
+          }
+
+          function onSelect(id, i) {
+            stopLure();
+            if (!firstClick.value) {
+              firstClick.value = true;
+              claimedIndex.value = i;
+              setTimeout(() => { claimedIndex.value = -1; }, 600);
+            }
+            selected.value = id;
+            setTimeout(() => { startCtaCursor(); }, 350);
+          }
+          function onCta() {
+            stopLure(); ctaClicked.value = true;
+            emit("next", selected.value);
+          }
+
+          let observer = null;
+          onMounted(() => {
+            observer = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting && !firstClick.value) startLure(); else stopLure();
+            }, { threshold: 0.6 });
+            if (rootEl.value) observer.observe(rootEl.value);
+          });
+          onUnmounted(() => { stopLure(); observer?.disconnect(); });
+
+          return { templates, selected, luringIndex, claimedIndex, ctaClicked, rootEl, showCursor, cursorStyle, onSelect, onCta };
+        },
+        template: `
+    <div class="st" ref="rootEl">
+      <div class="st__header">
+        <h2 class="st__title">انتخاب قالب قرارداد</h2>
+        <p class="st__sub">یکی از قالب‌های استاندارد را انتخاب کنید.</p>
+      </div>
+      <div class="st__list">
+        <button v-for="(t,i) in templates" :key="t.id"
+          :class="['st__item', selected===t.id?'st__item--active':'', luringIndex===i&&selected!==t.id?'st__item--luring':'', claimedIndex===i?'st__item--claimed':'']"
+          @click="onSelect(t.id,i)">
+          <div class="st__item-info">
+            <span class="st__item-name">{{ t.name }}</span>
+            <span class="st__item-meta">
+              <span class="st__badge">توسط زونکن</span>
+              <span class="st__dot">|</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><g clip-path="url(#vt)"><path d="M12.3558 2.83357C12.5077 3.20109 12.7994 3.49321 13.1667 3.64573L14.4546 4.17919C14.8221 4.33143 15.1142 4.62344 15.2664 4.99098C15.4186 5.35852 15.4186 5.77149 15.2664 6.13903L14.7333 7.42599C14.581 7.7937 14.5808 8.20708 14.7338 8.57461L15.266 9.86119C15.4189 10.2288 15.4187 10.642 15.2661 11.0097C15.1134 11.3773 14.8214 11.6693 14.4539 11.8217L13.1669 12.3547C12.7994 12.5067 12.5073 12.7984 12.3548 13.1657L11.8213 14.4536C11.6691 14.8211 11.3771 15.1131 11.0095 15.2654C10.642 15.4176 10.229 15.4176 9.86148 15.2654L8.57452 14.7323C8.20697 14.5804 7.79415 14.5807 7.42683 14.7331L6.13894 15.2658C5.7716 15.4177 5.35899 15.4176 4.99175 15.2655C4.62451 15.1134 4.33266 14.8217 4.18031 14.4545L3.64669 13.1663C3.49473 12.7988 3.20305 12.5066 2.83576 12.3541L1.54787 11.8207C1.18049 11.6685 0.888568 11.3767 0.73627 11.0093C0.583973 10.642 0.583766 10.2292 0.735696 9.86175L1.26877 8.57478C1.42064 8.20723 1.42033 7.79441 1.26791 7.42709L0.735599 6.13828C0.403791 5.37003 0.735599 4.48628 1.54765 4.1778L2.83462 3.64472C3.20181 3.4929 3.49376 3.20158 3.64639 2.83472L4.17985 1.54683C4.33209 1.17929 4.6241 0.887276 4.99164 0.735035C5.35918 0.582794 5.77215 0.582794 6.13969 0.735035L7.42666 1.26811C7.79421 1.41998 8.20703 1.41967 8.57435 1.26725L9.86278 0.735862C10.2303 0.583706 10.6432 0.583738 11.0106 0.735948C11.3781 0.888159 11.6701 1.18009 11.8223 1.54753L12.3559 2.8358Z" fill="#2E90FA"/><path fill-rule="evenodd" clip-rule="evenodd" d="M11.1333 5.90291C10.908 5.54387 10.4437 5.43613 10.0847 5.66145C9.72567 5.88676 9.61793 6.35107 9.84324 6.71011L6.93026 9.71191L5.58626 8.03191C5.33751 7.72937 4.88938 7.68537 4.58684 7.93412C4.28431 8.18287 4.24031 8.631 4.48906 8.93354L6.48906 11.4335C6.63356 11.609 6.85156 11.706 7.07406 11.6955C7.29656 11.685 7.50456 11.569 7.63326 11.4029L11.1333 5.90291Z" fill="white"/></g><defs><clipPath id="vt"><rect width="16" height="16" fill="white"/></clipPath></defs></svg>
+              <span>استاندارد</span>
+            </span>
+          </div>
+          <div class="st__item-icon">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none"><path d="M8 0.75H24C24.1212 0.75 24.2375 0.798088 24.3232 0.883789L35.1162 11.6768C35.2019 11.7625 35.25 11.8788 35.25 12V36C35.25 37.7949 33.7949 39.25 32 39.25H8C6.20507 39.25 4.75 37.7949 4.75 36V4C4.75 2.20507 6.20508 0.75 8 0.75Z" stroke="#D5D7DA" stroke-width="1.5"/><path d="M24 0.5V8C24 10.2091 25.7909 12 28 12H35.5" stroke="#D5D7DA" stroke-width="1.5"/><path d="M11.9004 19.5H28.1004M11.9004 23.1H28.1004M11.9004 26.7H28.1004M11.9004 30.3H24.5004" stroke="#155EEF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </button>
+      </div>
+      <button :class="['btn btn--primary btn--lg st__cta', !selected?'st__cta--locked':'', selected&&!ctaClicked?'st__cta--ready':'']" :disabled="!selected" @click="onCta">ادامه</button>
+      <Transition name="st-cursor">
+        <div v-if="showCursor" class="st__cursor" :style="cursorStyle">
+          <svg width="22" height="22" viewBox="0 0 20 20" fill="none"><path d="M4 2L16 9.5L9.5 11L7 17L4 2Z" fill="white" stroke="#1a1a1a" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        </div>
+      </Transition>
+    </div>`,
+      };
+
+      /* ─────────────────────────────────────────────────────────────────
+         StepForm
+      ───────────────────────────────────────────────────────────────── */
+      const StepForm = {
+        props: { templateId: { type: String, required: true } },
+        emits: ["next", "back"],
+        setup(props, { emit }) {
+          const templateNames = { NDA:"قالب NDA", collab:"قرارداد همکاری", mou:"تفاهم‌نامه" };
+          const templateName = computed(() => templateNames[props.templateId] ?? "قالب");
+
+          const rules = {
+            partyName: v => !v ? "نام طرف را وارد کنید" : v.length<2 ? "نام باید حداقل ۲ کاراکتر باشد" : null,
+            textarea:  (v, lbl) => !v ? `${lbl} را وارد کنید` : v.trim().length<5 ? "توضیحات باید حداقل ۵ کاراکتر باشد" : null,
+            select:    (v, lbl) => !v ? `${lbl} را انتخاب کنید` : null,
+            duration:  v => !v ? "مدت زمان را وارد کنید" : v.trim().length<2 ? "مدت زمان معتبر نیست" : null,
+            fee:       v => { if (!v) return "مبلغ قرارداد را وارد کنید"; const n=v.replace(/[۰-۹]/g,d=>String.fromCharCode(d.charCodeAt(0)-1728)).replace(/[٠-٩]/g,d=>String.fromCharCode(d.charCodeAt(0)-1632)); return !/\d/.test(n)?"مبلغ باید شامل عدد باشد":null; },
+            deadline:  v => !v ? "مهلت تحویل را وارد کنید" : v.trim().length<3 ? "مهلت تحویل معتبر نیست" : null,
+          };
+
+          const templateFields = {
+            NDA: [
+              { id:"party_a", label:"نام طرف افشاکننده",    placeholder:"نام شخص یا شرکت", type:"text", hint:"طرفی که اطلاعات محرمانه را افشا می‌کند", validate: v=>rules.partyName(v) },
+              { id:"party_b", label:"نام طرف دریافت‌کننده", placeholder:"نام شخص یا شرکت", type:"text", hint:"طرفی که اطلاعات محرمانه را دریافت می‌کند", validate:(v,all)=>{ const b=rules.partyName(v); if(b)return b; if(v.trim()===all.party_a?.trim())return "طرف دریافت‌کننده نمی‌تواند همان طرف افشاکننده باشد"; return null; } },
+              { id:"subject",    label:"عنوان محتوا",               placeholder:"توضیح مختصر اطلاعات محرمانه", type:"textarea", validate: v=>rules.textarea(v,"عنوان محتوا") },
+              { id:"has_content",label:"عنوان محتوای قابل انتخاب", placeholder:"انتخاب کنید", type:"select", selectOptions:["دارد","ندارد"], validate: v=>rules.select(v,"این گزینه") },
+              { id:"duration",   label:"مدت زمان تعهد",             placeholder:"مثلاً ۲ سال", type:"text", hint:"مدت زمانی که تعهد عدم افشا برقرار است", validate:rules.duration },
+            ],
+            collab: [
+              { id:"party_a", label:"نام کارفرما",  placeholder:"نام شخص یا شرکت", type:"text", hint:"شخص یا شرکت سفارش‌دهنده پروژه", validate: v=>rules.partyName(v) },
+              { id:"party_b", label:"نام پیمانکار", placeholder:"نام شخص یا شرکت", type:"text", hint:"شخص یا شرکت انجام‌دهنده پروژه", validate:(v,all)=>{ const b=rules.partyName(v); if(b)return b; if(v.trim()===all.party_a?.trim())return "پیمانکار نمی‌تواند همان کارفرما باشد"; return null; } },
+              { id:"project",  label:"عنوان پروژه",    placeholder:"توضیح مختصر پروژه", type:"textarea", validate: v=>rules.textarea(v,"عنوان پروژه") },
+              { id:"fee",      label:"مبلغ قرارداد",   placeholder:"مثلاً ۵۰ میلیون تومان", type:"text", hint:"مبلغ کل قرارداد به تومان", validate:rules.fee },
+              { id:"deadline", label:"مهلت تحویل",     placeholder:"مثلاً ۳ ماه یا ۱۴۰۳/۰۶/۳۱", type:"text", hint:"تاریخ یا مدت زمان تحویل نهایی", validate:rules.deadline },
+            ],
+            mou: [
+              { id:"party_a", label:"نام طرف اول", placeholder:"نام شخص یا شرکت", type:"text", hint:"اولین طرف تفاهم‌نامه", validate: v=>rules.partyName(v) },
+              { id:"party_b", label:"نام طرف دوم", placeholder:"نام شخص یا شرکت", type:"text", hint:"دومین طرف تفاهم‌نامه", validate:(v,all)=>{ const b=rules.partyName(v); if(b)return b; if(v.trim()===all.party_a?.trim())return "طرف دوم نمی‌تواند همان طرف اول باشد"; return null; } },
+              { id:"purpose",  label:"هدف همکاری",       placeholder:"توضیح مختصر هدف همکاری", type:"textarea", validate: v=>rules.textarea(v,"هدف همکاری") },
+              { id:"duration", label:"مدت تفاهم‌نامه",  placeholder:"مثلاً ۱ سال", type:"text", hint:"مدت زمان اعتبار تفاهم‌نامه", validate:rules.duration },
+            ],
+          };
+
+          const fields  = computed(() => templateFields[props.templateId] ?? templateFields.NDA);
+          const answers = ref({});
+          const errors  = ref({});
+          const touched = ref({});
+          const hinting = ref({});
+          const openSelect   = ref(null);
+          const selectAnchor = ref({ top:0, left:0, width:0 });
+
+          function touchField(id) { touched.value = {...touched.value, [id]:true}; }
+          function validateField(f) {
+            const val = answers.value[f.id]?.toString().trim() ?? "";
+            const err = f.validate?.(val, answers.value);
+            if (err) errors.value = {...errors.value, [f.id]:err};
+            else { const u={...errors.value}; delete u[f.id]; errors.value=u; }
+          }
+          function onBlur(f) { touchField(f.id); validateField(f); }
+
+          watch(answers, vals => {
+            const u = {...errors.value};
+            fields.value.forEach(f => {
+              if (touched.value[f.id]) {
+                const err = f.validate?.(vals[f.id]?.toString().trim()??"", vals);
+                if (err) u[f.id]=err; else delete u[f.id];
+              }
+            });
+            errors.value = u;
+          }, { deep: true });
+
+          function toggleSelect(f, el) {
+            if (openSelect.value===f.id) { openSelect.value=null; return; }
+            const r = el.getBoundingClientRect();
+            selectAnchor.value = { top: r.bottom+4, left: r.left, width: r.width };
+            openSelect.value = f.id;
+          }
+          function pickOption(f, opt) { answers.value={...answers.value,[f.id]:opt}; touched.value={...touched.value,[f.id]:true}; openSelect.value=null; validateField(f); }
+
+          function onDocClick() { openSelect.value=null; }
+          onMounted(() => document.addEventListener("click", onDocClick));
+          onUnmounted(() => document.removeEventListener("click", onDocClick));
+
+          const allFilled = computed(() => fields.value.every(f => !f.validate?.(answers.value[f.id]?.toString().trim()??"", answers.value)));
+
+          function submit() {
+            const newErrors = {};
+            fields.value.forEach(f => {
+              const e = f.validate?.(answers.value[f.id]?.toString().trim()??"", answers.value);
+              if (e) newErrors[f.id]=e;
+            });
+            errors.value = newErrors;
+            const allT={};
+            fields.value.forEach(f=>{allT[f.id]=true;});
+            touched.value=allT;
+            if (!Object.keys(newErrors).length) emit("next", answers.value);
+          }
+
+          return { templateName, fields, answers, errors, touched, hinting, openSelect, selectAnchor, onBlur, toggleSelect, pickOption, allFilled, submit };
+        },
+        template: `
+    <div class="sf">
+      <div class="sf__page-header">
+        <h2 class="sf__title">اطلاعات {{ templateName }} را وارد کنید</h2>
+        <p class="sf__sub">اطلاعات زیر برای تنظیم نسخه نهایی استفاده می‌شود.</p>
+      </div>
+      <div class="sf__card">
+        <div class="sf__fields">
+          <div v-for="f in fields" :key="f.id" class="sf__field">
+            <label class="sf__label">
+              {{ f.label }}
+              <span class="sf__req"><svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" class="sf__req-icon"><path d="M4 0L4.9 2.8H7.8L5.5 4.5L6.4 7.3L4 5.6L1.6 7.3L2.5 4.5L0.2 2.8H3.1L4 0Z"/></svg></span>
+            </label>
+            <!-- TEXTAREA -->
+            <div v-if="f.type==='textarea'" :class="['bih', touched[f.id]&&errors[f.id]?'bih--error':'']">
+              <textarea class="bih__input bih__input--textarea" :placeholder="f.placeholder" rows="3" v-model="answers[f.id]" @blur="onBlur(f)" />
+              <div class="bih__sub">
+                <p v-if="touched[f.id]&&errors[f.id]" class="bih__sub-text bih__sub-text--error"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="6" fill="#EF4444" fill-opacity="0.12"/><path d="M6 3.5V6.5" stroke="#EF4444" stroke-width="1.2" stroke-linecap="round"/><circle cx="6" cy="8.5" r="0.6" fill="#EF4444"/></svg>{{ errors[f.id] }}</p>
+                <p v-else class="bih__sub-text bih__sub-text--empty">&nbsp;</p>
+              </div>
+            </div>
+            <!-- SELECT -->
+            <div v-else-if="f.type==='select'" :class="['bih', touched[f.id]&&errors[f.id]?'bih--error':'']">
+              <div :class="['bih__select', openSelect===f.id?'bih__select--open':'']" @click.stop="toggleSelect(f,$event.currentTarget)" tabindex="0" @blur="onBlur(f)">
+                <span :class="['bih__select-value', !answers[f.id]?'bih__select-value--placeholder':'']">{{ answers[f.id]||f.placeholder }}</span>
+                <svg :class="['bih__select-chevron', openSelect===f.id?'bih__select-chevron--open':'']" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="#667085" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div v-if="openSelect===f.id" class="bih__dropdown" :style="{top:selectAnchor.top+'px',left:selectAnchor.left+'px',width:selectAnchor.width+'px'}" @click.stop>
+                <button v-for="opt in f.selectOptions" :key="opt" :class="['bih__option', answers[f.id]===opt?'bih__option--active':'']" @click.stop="pickOption(f,opt)">
+                  <span>{{ opt }}</span>
+                  <svg v-if="answers[f.id]===opt" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7L5.5 9.5L11 4" stroke="#fcc015" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+              <div class="bih__sub">
+                <p v-if="touched[f.id]&&errors[f.id]" class="bih__sub-text bih__sub-text--error"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="6" fill="#EF4444" fill-opacity="0.12"/><path d="M6 3.5V6.5" stroke="#EF4444" stroke-width="1.2" stroke-linecap="round"/><circle cx="6" cy="8.5" r="0.6" fill="#EF4444"/></svg>{{ errors[f.id] }}</p>
+                <p v-else class="bih__sub-text bih__sub-text--empty">&nbsp;</p>
+              </div>
+            </div>
+            <!-- TEXT INPUT -->
+            <div v-else :class="['bih', touched[f.id]&&errors[f.id]?'bih--error':'']">
+              <div class="bih__wrap">
+                <input :class="['bih__input', f.hint?'bih__input--has-icon':'']" type="text" :placeholder="f.placeholder" v-model="answers[f.id]" @blur="onBlur(f)" />
+                <div v-if="f.hint" class="bih__icon" @mouseenter="hinting[f.id]=true" @mouseleave="hinting[f.id]=false">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7.25" stroke="#D0D5DD" stroke-width="1.5"/><path d="M8 7V11" stroke="#98A2B3" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="5" r="0.75" fill="#98A2B3"/></svg>
+                </div>
+                <div v-if="touched[f.id]&&!f.hint" class="bih__status">
+                  <svg v-if="!errors[f.id]" width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="7" fill="#17B26A" fill-opacity="0.15"/><path d="M4 7L6 9L10 5" stroke="#17B26A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <svg v-else width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="7" fill="#EF4444" fill-opacity="0.12"/><path d="M7 4V7.5" stroke="#EF4444" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="9.5" r="0.75" fill="#EF4444"/></svg>
+                </div>
+              </div>
+              <div class="bih__sub">
+                <p v-if="touched[f.id]&&errors[f.id]" class="bih__sub-text bih__sub-text--error"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="6" fill="#EF4444" fill-opacity="0.12"/><path d="M6 3.5V6.5" stroke="#EF4444" stroke-width="1.2" stroke-linecap="round"/><circle cx="6" cy="8.5" r="0.6" fill="#EF4444"/></svg>{{ errors[f.id] }}</p>
+                <p v-else-if="hinting[f.id]&&f.hint" class="bih__sub-text bih__sub-text--hint">{{ f.hint }}</p>
+                <p v-else class="bih__sub-text bih__sub-text--empty">&nbsp;</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sf__footer">
+        <button class="btn btn--primary btn--md" :disabled="!allFilled" @click="submit">تنظیم قرارداد</button>
+        <button class="btn btn--ghost" @click="$emit('back')">
+          <svg width="15" height="12" viewBox="0 0 15 12" fill="none"><path d="M0.833659 5.8335H14.167M14.167 5.8335L9.16699 10.8335M14.167 5.8335L9.16699 0.833496" stroke="#A4A7AE" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          بازگشت به مرحله‌ی قبل
+        </button>
+      </div>
+    </div>`,
+      };
+
+      /* ─────────────────────────────────────────────────────────────────
+         StepEmail
+      ───────────────────────────────────────────────────────────────── */
+      const StepEmail = {
+        emits: ["next"],
+        setup(_, { emit }) {
+          const email = ref(""), showError = ref(false), isSubmitting = ref(false);
+          const isValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value));
+          function submit() {
+            if (!isValid.value) { showError.value = true; return; }
+            isSubmitting.value = true;
+            setTimeout(() => { isSubmitting.value = false; emit("next", email.value); }, 900);
+          }
+          return { email, showError, isSubmitting, isValid, submit };
+        },
+        template: `
+    <div class="se">
+      <h2 class="se__title">تأیید نشانی ایمیل</h2>
+      <p class="se__sub">برای دریافت نسخه نهایی قرارداد، نشانی ایمیل خود را وارد کنید.</p>
+      <input v-model="email" type="email" class="se__input" :class="{'se__input--error':showError}" placeholder="somename@gmail.com" dir="ltr" :disabled="isSubmitting" @input="showError=false" @keyup.enter="submit" />
+      <Transition name="se-err">
+        <p v-if="showError" class="se__error">لطفاً یک نشانی ایمیل معتبر وارد کنید.</p>
+      </Transition>
+      <button :class="['btn btn--primary btn--lg', isSubmitting?'btn--loading':'']" :disabled="!isValid||isSubmitting" @click="submit" style="width:100%;margin-top:1rem">
+        <span class="btn__inner">
+          <span>{{ isSubmitting ? 'در حال ارسال' : 'ارسال کد تأیید' }}</span>
+          <span v-if="isSubmitting" class="btn__dots"><span/><span/><span/></span>
+        </span>
+      </button>
+    </div>`,
+      };
+
+      /* ─────────────────────────────────────────────────────────────────
+         StepOtp
+      ───────────────────────────────────────────────────────────────── */
+      const StepOtp = {
+        props: { email: { type: String, default: "" } },
+        emits: ["next", "resend"],
+        setup(props, { emit }) {
+          const digits = ref(["","","",""]);
+          const inputs = ref([]);
+          const showError = ref(false);
+          const isSubmitting = ref(false);
+          const complete = computed(() => digits.value.every(d => d));
+
+          function onInput(i, e) {
+            const v = e.target.value.replace(/\D/g,"").slice(-1);
+            digits.value[i] = v;
+            if (v && i < 3) nextTick(() => inputs.value[i+1]?.focus());
+          }
+          function onKeydown(i, e) {
+            if (e.key==="Backspace" && !digits.value[i] && i>0) { digits.value[i-1]=""; nextTick(() => inputs.value[i-1]?.focus()); }
+          }
+          function onPaste(e) {
+            const text = e.clipboardData.getData("text").replace(/\D/g,"").slice(0,4);
+            if (!text) return;
+            e.preventDefault();
+            text.split("").forEach((c,i) => { if(i<4) digits.value[i]=c; });
+            nextTick(() => inputs.value[Math.min(text.length,3)]?.focus());
+          }
+          function submit() {
+            if (!complete.value) return;
+            isSubmitting.value = true;
+            setTimeout(() => { isSubmitting.value = false; emit("next"); }, 900);
+          }
+          function onResend() { digits.value=["","","",""]; showError.value=false; emit("resend"); }
+          return { digits, inputs, showError, isSubmitting, complete, onInput, onKeydown, onPaste, submit, onResend };
+        },
+        template: `
+    <div class="so">
+      <h2 class="so__title">کد تأیید را وارد کنید</h2>
+      <p class="so__sub">کد ارسال‌شده به <span class="so__email" dir="ltr">{{ email }}</span> را وارد نمایید.</p>
+      <div class="so__otp" dir="ltr">
+        <input v-for="(_,i) in 4" :key="i" :ref="el=>inputs[i]=el" v-model="digits[i]" class="so__digit" :class="{'so__digit--filled':digits[i]}" type="text" inputmode="numeric" maxlength="1" :disabled="isSubmitting" @input="onInput(i,$event)" @keydown="onKeydown(i,$event)" @paste="onPaste" />
+      </div>
+      <Transition name="so-err"><p v-if="showError" class="so__error">کد وارد شده صحیح نیست.</p></Transition>
+      <p class="so__resend">کد تأیید را دریافت نکردید؟ <button class="so__resend-btn" :disabled="isSubmitting" @click="onResend">ارسال دوباره</button></p>
+      <button :class="['btn btn--primary btn--lg', isSubmitting?'btn--loading':'']" :disabled="!complete||isSubmitting" @click="submit" style="width:100%">
+        <span class="btn__inner">
+          <span>{{ isSubmitting ? 'در حال تأیید' : 'تأیید' }}</span>
+          <span v-if="isSubmitting" class="btn__dots"><span/><span/><span/></span>
+        </span>
+      </button>
+    </div>`,
+      };
+
+      /* ─────────────────────────────────────────────────────────────────
+         StepSuccess
+      ───────────────────────────────────────────────────────────────── */
+      const StepSuccess = {
+        props: { templateId: { type: String, default: "NDA" } },
+        emits: ["close"],
+        setup(props) {
+          const names = { NDA:"قالب NDA", collab:"قرارداد همکاری", mou:"تفاهم‌نامه" };
+          const templateName = computed(() => names[props.templateId] ?? "قرارداد");
+          return { templateName };
+        },
+        template: `
+    <div class="ss">
+      <div class="ss__check">
+        <svg class="ss__check-svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
+          <path d="M0 24C0 10.7452 10.7452 0 24 0C37.2548 0 48 10.7452 48 24C48 37.2548 37.2548 48 24 48C10.7452 48 0 37.2548 0 24Z" fill="#DCFAE6"/>
+          <path class="ss__check-circle" d="M34 24C34 29.5228 29.5228 34 24 34C18.4772 34 14 29.5228 14 24C14 18.4772 18.4772 14 24 14C29.5228 14 34 18.4772 34 24Z" stroke="#079455" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path class="ss__check-mark" d="M19.5 24L22.5 27L28.5 21" stroke="#079455" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+      </div>
+      <h2 class="ss__title">{{ templateName }} شما آماده است.</h2>
+      <p class="ss__sub">نسخه نهایی قرارداد به نشانی ایمیل شما ارسال شد.<br/>ممکن است دریافت ایمیل چند دقیقه زمان ببرد.</p>
+      <div class="ss__pdfs">
+        <svg width="191" height="80" viewBox="0 0 191 80" fill="none" xmlns="http://www.w3.org/2000/svg"><mask id="mask0_999_6683" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="40" y="10" width="48" height="60"><path d="M40 14C40 11.7909 41.7909 10 44 10H70L88 28V66C88 68.2091 86.2091 70 84 70H44C41.7909 70 40 68.2091 40 66V14Z" fill="url(#paint0_linear_999_6683)"/></mask><g mask="url(#mask0_999_6683)"><path d="M40 14C40 11.7909 41.7909 10 44 10H70L88 28V66C88 68.2091 86.2091 70 84 70H44C41.7909 70 40 68.2091 40 66V14Z" fill="#F5F5F5"/></g><path d="M70 10L88 28H74C71.7909 28 70 26.2091 70 24V10Z" fill="#E9EAEB"/><path d="M55.7491 53.5V46.9545H58.3315C58.8279 46.9545 59.2508 47.0494 59.6003 47.239C59.9497 47.4265 60.216 47.6875 60.3993 48.022C60.5847 48.3544 60.6773 48.7379 60.6773 49.1726C60.6773 49.6072 60.5836 49.9908 60.3961 50.3232C60.2086 50.6555 59.9369 50.9144 59.5811 51.0998C59.2274 51.2852 58.7991 51.3778 58.2963 51.3778H56.6503V50.2688H58.0726C58.3389 50.2688 58.5584 50.223 58.731 50.1314C58.9057 50.0376 59.0356 49.9087 59.1209 49.7447C59.2082 49.5785 59.2519 49.3878 59.2519 49.1726C59.2519 48.9553 59.2082 48.7656 59.1209 48.6037C59.0356 48.4396 58.9057 48.3129 58.731 48.2234C58.5562 48.1317 58.3347 48.0859 58.0662 48.0859H57.1329V53.5H55.7491ZM63.8965 53.5H61.5762V46.9545H63.9157C64.5741 46.9545 65.1408 47.0856 65.616 47.3477C66.0911 47.6076 66.4565 47.9815 66.7122 48.4695C66.97 48.9574 67.0989 49.5412 67.0989 50.2209C67.0989 50.9027 66.97 51.4886 66.7122 51.9787C66.4565 52.4687 66.089 52.8448 65.6096 53.1069C65.1323 53.369 64.5613 53.5 63.8965 53.5ZM62.9601 52.3143H63.839C64.2481 52.3143 64.5922 52.2418 64.8713 52.0969C65.1526 51.9499 65.3635 51.723 65.5041 51.4162C65.6469 51.1072 65.7183 50.7088 65.7183 50.2209C65.7183 49.7372 65.6469 49.342 65.5041 49.0352C65.3635 48.7283 65.1536 48.5025 64.8745 48.3576C64.5954 48.2127 64.2513 48.1403 63.8422 48.1403H62.9601V52.3143ZM68.1241 53.5V46.9545H72.4579V48.0955H69.5079V49.6552H72.1702V50.7962H69.5079V53.5H68.1241Z" fill="#414651"/><mask id="mask1_999_6683" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="104" y="10" width="48" height="60"><path d="M104 14C104 11.7909 105.791 10 108 10H134L152 28V66C152 68.2091 150.209 70 148 70H108C105.791 70 104 68.2091 104 66V14Z" fill="url(#paint1_linear_999_6683)"/></mask><g mask="url(#mask1_999_6683)"><path d="M104 14C104 11.7909 105.791 10 108 10H134L152 28V66C152 68.2091 150.209 70 148 70H108C105.791 70 104 68.2091 104 66V14Z" fill="#F5F5F5"/></g><path d="M134 10L152 28H138C135.791 28 134 26.2091 134 24V10Z" fill="#E9EAEB"/><path d="M119.749 53.5V46.9545H122.331C122.828 46.9545 123.251 47.0494 123.6 47.239C123.95 47.4265 124.216 47.6875 124.399 48.022C124.585 48.3544 124.677 48.7379 124.677 49.1726C124.677 49.6072 124.584 49.9908 124.396 50.3232C124.209 50.6555 123.937 50.9144 123.581 51.0998C123.227 51.2852 122.799 51.3778 122.296 51.3778H120.65V50.2688H122.073C122.339 50.2688 122.558 50.223 122.731 50.1314C122.906 50.0376 123.036 49.9087 123.121 49.7447C123.208 49.5785 123.252 49.3878 123.252 49.1726C123.252 48.9553 123.208 48.7656 123.121 48.6037C123.036 48.4396 122.906 48.3129 122.731 48.2234C122.556 48.1317 122.335 48.0859 122.066 48.0859H121.133V53.5H119.749ZM127.897 53.5H125.576V46.9545H127.916C128.574 46.9545 129.141 47.0856 129.616 47.3477C130.091 47.6076 130.457 47.9815 130.712 48.4695C130.97 48.9574 131.099 49.5412 131.099 50.2209C131.099 50.9027 130.97 51.4886 130.712 51.9787C130.457 52.4687 130.089 52.8448 129.61 53.1069C129.132 53.369 128.561 53.5 127.897 53.5ZM126.96 52.3143H127.839C128.248 52.3143 128.592 52.2418 128.871 52.0969C129.153 51.9499 129.364 51.723 129.504 51.4162C129.647 51.1072 129.718 50.7088 129.718 50.2209C129.718 49.7372 129.647 49.342 129.504 49.0352C129.364 48.7283 129.154 48.5025 128.875 48.3576C128.595 48.2127 128.251 48.1403 127.842 48.1403H126.96V52.3143ZM132.124 53.5V46.9545H136.458V48.0955H133.508V49.6552H136.17V50.7962H133.508V53.5H132.124Z" fill="#414651"/><mask id="mask2_999_6683" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="5" y="15" width="40" height="50"><path d="M5 19C5 16.7909 6.79086 15 9 15H30L45 30V61C45 63.2091 43.2091 65 41 65H9C6.79086 65 5 63.2091 5 61V19Z" fill="url(#paint2_linear_999_6683)"/></mask><g mask="url(#mask2_999_6683)"><path d="M5 19C5 16.7909 6.79086 15 9 15H30L45 30V61C45 63.2091 43.2091 65 41 65H9C6.79086 65 5 63.2091 5 61V19Z" fill="#F5F5F5"/></g><path d="M30 15L45 30H34C31.7909 30 30 28.2091 30 26V15Z" fill="#E9EAEB"/><path d="M16.7491 52.75V46.2045H19.3315C19.8279 46.2045 20.2508 46.2994 20.6003 46.489C20.9497 46.6765 21.216 46.9375 21.3993 47.272C21.5847 47.6044 21.6773 47.9879 21.6773 48.4226C21.6773 48.8572 21.5836 49.2408 21.3961 49.5732C21.2086 49.9055 20.9369 50.1644 20.5811 50.3498C20.2274 50.5352 19.7991 50.6278 19.2963 50.6278H17.6503V49.5188H19.0726C19.3389 49.5188 19.5584 49.473 19.731 49.3814C19.9057 49.2876 20.0356 49.1587 20.1209 48.9947C20.2082 48.8285 20.2519 48.6378 20.2519 48.4226C20.2519 48.2053 20.2082 48.0156 20.1209 47.8537C20.0356 47.6896 19.9057 47.5629 19.731 47.4734C19.5562 47.3817 19.3347 47.3359 19.0662 47.3359H18.1329V52.75H16.7491ZM24.8965 52.75H22.5762V46.2045H24.9157C25.5741 46.2045 26.1408 46.3356 26.616 46.5977C27.0911 46.8576 27.4565 47.2315 27.7122 47.7195C27.97 48.2074 28.0989 48.7912 28.0989 49.4709C28.0989 50.1527 27.97 50.7386 27.7122 51.2287C27.4565 51.7187 27.089 52.0948 26.6096 52.3569C26.1323 52.619 25.5613 52.75 24.8965 52.75ZM23.9601 51.5643H24.839C25.2481 51.5643 25.5922 51.4918 25.8713 51.3469C26.1526 51.1999 26.3635 50.973 26.5041 50.6662C26.6469 50.3572 26.7183 49.9588 26.7183 49.4709C26.7183 48.9872 26.6469 48.592 26.5041 48.2852C26.3635 47.9783 26.1536 47.7525 25.8745 47.6076C25.5954 47.4627 25.2513 47.3903 24.8422 47.3903H23.9601V51.5643ZM29.1241 52.75V46.2045H33.4579V47.3455H30.5079V48.9052H33.1702V50.0462H30.5079V52.75H29.1241Z" fill="#414651"/><mask id="mask3_999_6683" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="146" y="15" width="40" height="50"><path d="M146 19C146 16.7909 147.791 15 150 15H171L186 30V61C186 63.2091 184.209 65 182 65H150C147.791 65 146 63.2091 146 61V19Z" fill="url(#paint3_linear_999_6683)"/></mask><g mask="url(#mask3_999_6683)"><path d="M146 19C146 16.7909 147.791 15 150 15H171L186 30V61C186 63.2091 184.209 65 182 65H150C147.791 65 146 63.2091 146 61V19Z" fill="#F5F5F5"/></g><path d="M171 15L186 30H175C172.791 30 171 28.2091 171 26V15Z" fill="#E9EAEB"/><path d="M157.749 52.75V46.2045H160.331C160.828 46.2045 161.251 46.2994 161.6 46.489C161.95 46.6765 162.216 46.9375 162.399 47.272C162.585 47.6044 162.677 47.9879 162.677 48.4226C162.677 48.8572 162.584 49.2408 162.396 49.5732C162.209 49.9055 161.937 50.1644 161.581 50.3498C161.227 50.5352 160.799 50.6278 160.296 50.6278H158.65V49.5188H160.073C160.339 49.5188 160.558 49.473 160.731 49.3814C160.906 49.2876 161.036 49.1587 161.121 48.9947C161.208 48.8285 161.252 48.6378 161.252 48.4226C161.252 48.2053 161.208 48.0156 161.121 47.8537C161.036 47.6896 160.906 47.5629 160.731 47.4734C160.556 47.3817 160.335 47.3359 160.066 47.3359H159.133V52.75H157.749ZM165.897 52.75H163.576V46.2045H165.916C166.574 46.2045 167.141 46.3356 167.616 46.5977C168.091 46.8576 168.457 47.2315 168.712 47.7195C168.97 48.2074 169.099 48.7912 169.099 49.4709C169.099 50.1527 168.97 50.7386 168.712 51.2287C168.457 51.7187 168.089 52.0948 167.61 52.3569C167.132 52.619 166.561 52.75 165.897 52.75ZM164.96 51.5643H165.839C166.248 51.5643 166.592 51.4918 166.871 51.3469C167.153 51.1999 167.364 50.973 167.504 50.6662C167.647 50.3572 167.718 49.9588 167.718 49.4709C167.718 48.9872 167.647 48.592 167.504 48.2852C167.364 47.9783 167.154 47.7525 166.875 47.6076C166.595 47.4627 166.251 47.3903 165.842 47.3903H164.96V51.5643ZM170.124 52.75V46.2045H174.458V47.3455H171.508V48.9052H174.17V50.0462H171.508V52.75H170.124Z" fill="#414651"/><g opacity="0.6"><path d="M64 4C64 1.79086 65.7909 0 68 0H104L128 24V76C128 78.2091 126.209 80 124 80H68C65.7909 80 64 78.2091 64 76V4Z" fill="#D92D20"/><path opacity="0.3" d="M104 0L128 24H108C105.791 24 104 22.2091 104 20V0Z" fill="white"/><path d="M87.7491 55V48.4545H90.3315C90.8279 48.4545 91.2508 48.5494 91.6003 48.739C91.9497 48.9265 92.216 49.1875 92.3993 49.522C92.5847 49.8544 92.6773 50.2379 92.6773 50.6726C92.6773 51.1072 92.5836 51.4908 92.3961 51.8232C92.2086 52.1555 91.9369 52.4144 91.5811 52.5998C91.2274 52.7852 90.7991 52.8778 90.2963 52.8778H88.6503V51.7688H90.0726C90.3389 51.7688 90.5584 51.723 90.731 51.6314C90.9057 51.5376 91.0356 51.4087 91.1209 51.2447C91.2082 51.0785 91.2519 50.8878 91.2519 50.6726C91.2519 50.4553 91.2082 50.2656 91.1209 50.1037C91.0356 49.9396 90.9057 49.8129 90.731 49.7234C90.5562 49.6317 90.3347 49.5859 90.0662 49.5859H89.1329V55H87.7491ZM95.8965 55H93.5762V48.4545H95.9157C96.5741 48.4545 97.1408 48.5856 97.616 48.8477C98.0911 49.1076 98.4565 49.4815 98.7122 49.9695C98.97 50.4574 99.0989 51.0412 99.0989 51.7209C99.0989 52.4027 98.97 52.9886 98.7122 53.4787C98.4565 53.9687 98.089 54.3448 97.6096 54.6069C97.1323 54.869 96.5613 55 95.8965 55ZM94.9601 53.8143H95.839C96.2481 53.8143 96.5922 53.7418 96.8713 53.5969C97.1526 53.4499 97.3635 53.223 97.5041 52.9162C97.6469 52.6072 97.7183 52.2088 97.7183 51.7209C97.7183 51.2372 97.6469 50.842 97.5041 50.5352C97.3635 50.2283 97.1536 50.0025 96.8745 49.8576C96.5954 49.7127 96.2513 49.6403 95.8422 49.6403H94.9601V53.8143ZM100.124 55V48.4545H104.458V49.5955H101.508V51.1552H104.17V52.2962H101.508V55H100.124Z" fill="white"/></g><defs><linearGradient id="paint0_linear_999_6683" x1="64" y1="10" x2="64" y2="70" gradientUnits="userSpaceOnUse"><stop stop-opacity="0.4"/><stop offset="1"/></linearGradient><linearGradient id="paint1_linear_999_6683" x1="128" y1="10" x2="128" y2="70" gradientUnits="userSpaceOnUse"><stop stop-opacity="0.4"/><stop offset="1"/></linearGradient><linearGradient id="paint2_linear_999_6683" x1="25" y1="15" x2="25" y2="65" gradientUnits="userSpaceOnUse"><stop stop-opacity="0.4"/><stop offset="1"/></linearGradient><linearGradient id="paint3_linear_999_6683" x1="166" y1="15" x2="166" y2="65" gradientUnits="userSpaceOnUse"><stop stop-opacity="0.4"/><stop offset="1"/></linearGradient></defs></svg>
+      </div>
+      <button class="ss__cta" @click="$emit('close')">بستن</button>
+    </div>`,
+      };
+
+      /* ─────────────────────────────────────────────────────────────────
+         Root App — mirrors ContractFlow.vue exactly
+      ───────────────────────────────────────────────────────────────── */
+      const app = createApp({
+        components: { StepTemplates, StepForm, StepEmail, StepOtp, StepSuccess },
+        setup() {
+          const step       = ref("templates");
+          const modal      = ref(null);
+          const templateId = ref("NDA");
+          const email      = ref("");
+
+          function goTo(newStep, url) { step.value=newStep; modal.value=null; emitUrl(url); }
+          function onTemplateSelected(id) { templateId.value=id; step.value="form"; emitUrl(`zoonkan.com/create/${id}`); }
+          function onFormDone()      { modal.value="email";   emitUrl(`zoonkan.com/create/${templateId.value}/send`); }
+          function onEmailDone(val)  { email.value=val; modal.value="otp"; emitUrl(`zoonkan.com/create/${templateId.value}/confirm`); }
+          function onOtpDone()       { modal.value="success"; emitUrl(`zoonkan.com/create/${templateId.value}/success`); }
+          function onResend()        {}
+          function reset() { templateId.value="NDA"; email.value=""; modal.value=null; step.value="templates"; emitUrl("zoonkan.com/templates/"); }
+
+          // Navigate to a URL (called by parent via postMessage)
+          function navigateTo(url) {
+            const cm=url.match(/zoonkan\.com\/create\/(\w+)$/);
+            const sm=url.match(/zoonkan\.com\/create\/(\w+)\/send/);
+            const om=url.match(/zoonkan\.com\/create\/(\w+)\/confirm/);
+            const xm=url.match(/zoonkan\.com\/create\/(\w+)\/success/);
+            if      (url==="zoonkan.com/templates/") { step.value="templates"; modal.value=null; }
+            else if (sm) { templateId.value=sm[1]; step.value="form"; modal.value="email"; }
+            else if (om) { templateId.value=om[1]; step.value="form"; modal.value="otp"; }
+            else if (xm) { templateId.value=xm[1]; step.value="form"; modal.value="success"; }
+            else if (cm) { templateId.value=cm[1]; step.value="form"; modal.value=null; }
+          }
+
+          onMounted(() => emitUrl("zoonkan.com/templates/"));
+
+          return { step, modal, templateId, email, goTo, onTemplateSelected, onFormDone, onEmailDone, onOtpDone, onResend, reset, navigateTo };
+        },
+        template: `
+    <div class="cf">
+      <Transition name="cf-fade" mode="out-in">
+        <StepTemplates v-if="step==='templates'" key="templates" @next="onTemplateSelected" />
+        <StepForm      v-else                    key="form"      :template-id="templateId" @next="onFormDone" @back="goTo('templates','zoonkan.com/templates/')" />
+      </Transition>
+      <Transition name="cf-modal">
+        <div v-if="modal==='email'||modal==='otp'" class="cf__overlay">
+          <div class="cf__modal-wrap">
+            <Transition name="cf-modal-swap" mode="out-in">
+              <StepEmail v-if="modal==='email'" key="email" @next="onEmailDone" />
+              <StepOtp   v-else-if="modal==='otp'" key="otp" :email="email" @next="onOtpDone" @resend="onResend" />
+            </Transition>
+          </div>
+        </div>
+      </Transition>
+      <Transition name="cf-success">
+        <div v-if="modal==='success'" class="cf__success">
+          <StepSuccess :template-id="templateId" @close="reset" />
+        </div>
+      </Transition>
+    </div>`,
+      });
+
+      const vm = app.mount("#app");
+
+      // ── Listen for nav commands from parent (back button etc.) ────
+      window.addEventListener("message", (e) => {
+        if (!e.data) return;
+        if (e.data.type === "nav-back")   vm.navigateTo("zoonkan.com/templates/");
+        if (e.data.type === "nav-reload") emitUrl(vm.step==="templates" ? "zoonkan.com/templates/" : `zoonkan.com/create/${vm.templateId}`);
+      });
+    </script>
+  </body>
+</html>

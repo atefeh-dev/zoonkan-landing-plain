@@ -1,0 +1,1507 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>زونکن | قراردادهای خود را دقیق تنظیم کنید</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css"
+      rel="stylesheet"
+    />
+    <style>
+      /* ── Reset ─────────────────────────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family:
+          "Vazirmatn",
+          -apple-system,
+          BlinkMacSystemFont,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        background: var(--bg);
+      }
+
+      h1,
+      h2,
+      h3,
+      h4,
+      h5,
+      h6 {
+        font-weight: inherit;
+        line-height: 1.2;
+      }
+
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      ul,
+      ol {
+        list-style: none;
+      }
+      img {
+        max-width: 100%;
+        display: block;
+      }
+      button {
+        font-family: inherit;
+      }
+
+      /* ── Tokens ─────────────────────────────────────────────────── */
+      :root {
+        --bg: #0d0d0d;
+        --accent: #fcc015;
+        --text-primary: #fff;
+        --text-secondary: #cecfd2;
+        --text-muted: #f7f7f7;
+        --text-faded: #94979c;
+        --border: #373a41;
+        --radius-sm: 8px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+      }
+
+      /* ── Container ───────────────────────────────────────────────── */
+      .lv2-container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 2rem;
+      }
+      .lv2-container--narrow {
+        max-width: 800px;
+      }
+      @media (max-width: 844px) {
+        .lv2-container {
+          padding: 0 1.5rem;
+        }
+      }
+      @media (max-width: 640px) {
+        .lv2-container {
+          padding: 0 1.25rem;
+        }
+      }
+
+      .lv2-highlight {
+        color: var(--accent);
+      }
+
+      /* ── Topbar ───────────────────────────────────────────────────── */
+      .lv2-topbar {
+        position: fixed;
+        top: 0;
+        inset-inline: 0;
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.875rem;
+        pointer-events: none;
+      }
+      .lv2-topbar::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 130px;
+        background: linear-gradient(
+          to bottom,
+          #0a0a0a 0%,
+          rgba(10, 10, 10, 0) 100%
+        );
+        pointer-events: none;
+        z-index: 0;
+      }
+      .lv2-topbar__logo,
+      .lv2-topbar__tagline {
+        position: relative;
+        z-index: 1;
+        pointer-events: auto;
+      }
+      .lv2-topbar__logo {
+        display: block;
+        flex-shrink: 0;
+      }
+      .lv2-topbar__logo svg {
+        display: block;
+        width: 28px;
+        height: auto;
+      }
+      .lv2-topbar__tagline img {
+        display: block;
+        width: 123px;
+        height: 60px;
+        object-fit: contain;
+        object-position: right center;
+      }
+
+      /* ── Hero ─────────────────────────────────────────────────────── */
+      .hero {
+        padding-top: 145px;
+        background: var(--bg);
+        position: relative;
+        overflow: clip;
+      }
+      .hero__icons {
+        position: absolute;
+        inset: 0;
+        max-width: 1400px;
+        margin: 0 auto;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+      .hero__icon {
+        position: absolute;
+        --sz: 60px;
+        width: var(--sz);
+        height: var(--sz);
+        animation: lv2-float 18s infinite ease-in-out;
+      }
+      .hero__icon--1 {
+        top: 12%;
+        left: 11%;
+        animation-duration: 30s;
+        animation-delay: -4s;
+      }
+      .hero__icon--2 {
+        top: 25%;
+        left: 7%;
+        animation-duration: 38s;
+        animation-delay: -16s;
+      }
+      .hero__icon--3 {
+        top: 18%;
+        left: 17%;
+        animation-duration: 32s;
+        animation-delay: -28s;
+      }
+      .hero__icon--4 {
+        top: 9%;
+        left: 22%;
+        animation-duration: 42s;
+        animation-delay: -10s;
+      }
+      .hero__icon--5 {
+        top: 9%;
+        right: 20%;
+        animation-duration: 34s;
+        animation-delay: -22s;
+      }
+      .hero__icon--6 {
+        top: 19%;
+        right: 18%;
+        animation-duration: 44s;
+        animation-delay: -34s;
+        --rotation: -14deg;
+      }
+      .hero__icon--7 {
+        top: 29%;
+        right: 22%;
+        animation-duration: 36s;
+        animation-delay: -6s;
+      }
+      .hero__icon--8 {
+        top: 13%;
+        right: 9%;
+        animation-duration: 48s;
+        animation-delay: -40s;
+        --rotation: -18deg;
+      }
+      .hero__icon--9 {
+        top: 26%;
+        right: 8%;
+        animation-duration: 28s;
+        animation-delay: -14s;
+        --rotation: 16deg;
+      }
+      .hero__icon--10 {
+        top: 29%;
+        left: 21%;
+        animation-duration: 32s;
+        animation-delay: -26s;
+      }
+
+      .hero__content {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      .hero__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        font-weight: 500;
+        margin-bottom: 2rem;
+      }
+      .hero__badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.375rem 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-size: 0.75rem;
+        font-weight: 500;
+      }
+      .hero__badge-dot {
+        width: 10px;
+        height: 10px;
+        animation: badge-pulse 2.2s ease-in-out infinite;
+      }
+      .hero__title {
+        font-size: clamp(2.25rem, 6vw, 4rem);
+        font-weight: 700;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+        margin-bottom: 1.5rem;
+      }
+      .hero__description {
+        font-size: 1.125rem;
+        line-height: 1.8;
+        color: var(--text-secondary);
+        margin-bottom: 1.75rem;
+      }
+
+      /* ── Email Form ───────────────────────────────────────────────── */
+      .ef {
+        width: 100%;
+      }
+      .ef__row {
+        display: flex;
+        gap: 0.75rem;
+        align-items: flex-start;
+        max-width: 500px;
+        margin: 0 auto;
+      }
+      .ef__input {
+        flex: 1;
+        min-width: 0;
+        padding: 0.75rem 0.875rem;
+        font-size: 1rem;
+        font-family: inherit;
+        background: #0c0e12;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: #85888e;
+        text-align: right;
+        direction: rtl;
+        transition:
+          border-color 0.3s,
+          box-shadow 0.3s;
+      }
+      .ef__input::placeholder {
+        color: #85888e;
+      }
+      .ef__input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(252, 192, 21, 0.08);
+      }
+      .ef__input--error {
+        border-color: #ef4444;
+      }
+      .ef__input:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .ef__btn {
+        flex-shrink: 0;
+        min-width: 170px;
+      }
+      .ef__btn .btn__inner { display: inline-flex; align-items: center; gap: 6px; }
+      .ef__btn .btn__dots  { display: inline-flex; align-items: center; gap: 5px; }
+      .ef__btn .btn__dots span {
+        display: block; width: 6px; height: 6px;
+        border-radius: 9999px; background: #1a1a1a;
+        animation: btn-pulse 1.2s ease-in-out infinite;
+      }
+      .ef__btn .btn__dots span:nth-child(1) { animation-delay: 0s; }
+      .ef__btn .btn__dots span:nth-child(2) { animation-delay: 0.2s; }
+      .ef__btn .btn__dots span:nth-child(3) { animation-delay: 0.4s; }
+      @keyframes btn-pulse {
+        0%, 80%, 100% { opacity: 0.3; transform: scale(0.7); }
+        40%            { opacity: 1;   transform: scale(1); }
+      }
+      .ef__status {
+        position: relative;
+        height: 40px;
+        margin-top: 1rem;
+        margin-bottom: 1.25rem;
+        text-align: center;
+      }
+      .ef__note,
+      .ef__error {
+        font-size: 0.875rem;
+        margin: 0;
+        line-height: 1.6;
+      }
+      .ef__error {
+        color: #ef4444;
+      }
+      .ef__note {
+        color: #94979c;
+      }
+      .ef__note--success {
+        color: var(--accent);
+      }
+
+      /* ── Button ───────────────────────────────────────────────────── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        font-family: inherit;
+        font-weight: 600;
+        white-space: nowrap;
+        border: none;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        transition:
+          opacity 0.3s,
+          transform 0.3s;
+      }
+      .btn--primary {
+        background: var(--accent);
+        color: var(--bg);
+      }
+      .btn--primary:hover:not(:disabled) {
+        opacity: 0.9;
+      }
+      .btn--primary:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+      .btn--lg {
+        padding: 0.75rem 1.125rem;
+        font-size: 1rem;
+      }
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+      .btn--loading { opacity: 0.6; cursor: not-allowed; pointer-events: none; }
+
+      /* ── Demo / BrowserMockup ─────────────────────────────────────── */
+      .hero__demo-wrap {
+        position: relative;
+        margin-top: 3.4375rem;
+        max-width: 90vw;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .hero__demo {
+        position: sticky;
+        top: 3.75rem;
+        z-index: 1;
+        width: 100%;
+        transform-origin: 50% 0%;
+        will-change: transform;
+        --bm-radius: 12px;
+        animation: demo-scale linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+      .hero__demo-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        direction: rtl;
+        font-size: 1.875rem;
+        font-weight: 600;
+        margin-bottom: 0.625rem;
+        color: #fff;
+      }
+      .hero__demo-icon {
+        height: 3.125rem;
+        width: auto;
+        flex-shrink: 0;
+      }
+
+      /* BrowserMockup shell */
+      .bm {
+        border-radius: var(--bm-radius, 12px);
+        overflow: hidden;
+        background: #f2f2f2;
+        box-shadow:
+          0 0 0 1px rgba(0, 0, 0, 0.12),
+          0 24px 60px rgba(0, 0, 0, 0.18),
+          0 4px 8px rgba(0, 0, 0, 0.08);
+      }
+      .bm__chrome {
+        position: relative;
+        display: flex;
+        align-items: center;
+        height: 48px;
+        padding: 10px 17px;
+        background: #fff;
+        border-bottom: 1px solid #dbdbdb;
+      }
+      .bm__left {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+        z-index: 1;
+        gap: 2px;
+      }
+      .bm__lights {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-right: 12px;
+      }
+      .bm__light {
+        width: 13px;
+        height: 13px;
+        border-radius: 9999px;
+        flex-shrink: 0;
+      }
+      .bm__light--red   { background: #ff5f57; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.2); }
+      .bm__light--yellow{ background: #ffbd2e; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.2); }
+      .bm__light--green { background: #28c840; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.2); }
+
+      /* Nav buttons (back / forward) */
+      .bm__nav-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: none;
+        padding: 12px;
+        border-radius: 4px;
+        cursor: pointer;
+        line-height: 0;
+        transition: opacity 0.15s ease;
+      }
+      .bm__nav-btn--disabled {
+        opacity: 0.3;
+        cursor: default;
+        pointer-events: none;
+      }
+      .bm__nav-btn:hover:not(.bm__nav-btn--disabled) { opacity: 0.65; }
+
+      /* Shield — absolutely positioned just left of the URL bar */
+      .bm__shield {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        left: calc(50% - 275px - 20px - 6px);
+        flex-shrink: 0;
+        display: block;
+        z-index: 1;
+        pointer-events: none;
+        color: #6e6e6e;
+      }
+
+      .bm__center {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        max-width: calc(100% - 342px - 34px);
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 0;
+        pointer-events: none;
+      }
+      .bm__url {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        max-width: 550px;
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 6px;
+        border: 1px solid #bfbfbf;
+        background: #fff;
+        pointer-events: auto;
+      }
+      .bm__url-inner {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex: 1;
+        min-width: 0;
+        justify-content: center;
+      }
+      .bm__url-text {
+        font-size: 13px;
+        font-weight: 400;
+        color: #1b1b1b;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+        line-height: 1;
+        position: relative;
+        top: 2px;
+      }
+
+      /* Reload button inside URL bar */
+      .bm__reload-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        margin-left: auto;
+        flex-shrink: 0;
+        line-height: 0;
+        opacity: 0.5;
+      }
+      .bm__reload-btn:hover { opacity: 0.75; }
+      .bm__url-reload--spin { animation: bm-spin 0.6s linear; }
+      @keyframes bm-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+      .bm__right {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-shrink: 0;
+        margin-left: auto;
+        min-width: 171px;
+        justify-content: flex-end;
+        z-index: 1;
+        color: #737373;
+      }
+      .bm__body {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        height: 41rem;
+        background: #f2f2f2;
+      }
+      /* Iframe for ContractFlow */
+      .bm__iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: none;
+      }
+
+      /* ── Approach ─────────────────────────────────────────────────── */
+      .ap {
+        padding: 4.375rem 0;
+        background: var(--bg);
+      }
+      .ap__title {
+        font-size: clamp(1.25rem, 3vw, 2.5rem);
+        font-weight: 600;
+        line-height: 1.65;
+        color: #f7f7f7;
+        text-align: center;
+        max-width: 813px;
+        margin: 0 auto 3rem;
+      }
+      .ap__grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+      }
+      .ap__card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1rem;
+        padding: 3.125rem 0;
+        max-width: 363px;
+        justify-self: center;
+      }
+      .ap__icon {
+        width: 80px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .ap__icon img {
+        width: 80px;
+        height: 80px;
+        object-fit: contain;
+      }
+      .ap__card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #f7f7f7;
+        padding-top: 0.5625rem;
+      }
+      .ap__card-text {
+        font-size: 1.125rem;
+        color: var(--text-faded);
+        line-height: 1.75;
+      }
+
+      /* ── CTA ──────────────────────────────────────────────────────── */
+      .cta {
+        padding: 3.125rem 0;
+        background: var(--bg);
+      }
+      .cta__inner {
+        text-align: center;
+      }
+      .cta__title-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        direction: rtl;
+        margin-bottom: 1.25rem;
+      }
+      .cta__title {
+        font-size: clamp(2rem, 5vw, 2.5rem);
+        font-weight: 800;
+        line-height: 1.3;
+        color: #f7f7f7;
+      }
+      .cta__icon {
+        height: 75px;
+        width: auto;
+        flex-shrink: 0;
+      }
+      .cta__desc {
+        font-size: 1.25rem;
+        color: var(--text-faded);
+        font-weight: 700;
+        margin-bottom: 3.125rem;
+        line-height: 1.7;
+      }
+
+      /* ── Footer ───────────────────────────────────────────────────── */
+      .foot {
+        background: var(--bg);
+        padding: 3.125rem 0 4.375rem;
+      }
+      .foot__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .foot__tagline {
+        color: var(--text-faded);
+        font-size: 1.125rem;
+        font-weight: 700;
+        flex: 1;
+      }
+      .foot__logo {
+        display: block;
+      }
+      .foot__logo img {
+        width: 200px;
+        height: auto;
+        transition: opacity 0.3s;
+      }
+      .foot__logo:hover img {
+        opacity: 0.75;
+      }
+      .foot__social {
+        flex: 1;
+        display: flex;
+        justify-content: flex-end;
+        gap: 1.5rem;
+        align-items: center;
+      }
+      .foot__social a {
+        display: flex;
+        align-items: center;
+      }
+      .foot__social img {
+        width: 24px;
+        height: 24px;
+        opacity: 0.6;
+        transition: opacity 0.3s;
+      }
+      .foot__social a:hover img {
+        opacity: 1;
+      }
+
+      /* ── Scroll animation ─────────────────────────────────────────── */
+      /* [data-animate] {
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity 0.6s ease-out,
+          transform 0.6s ease-out;
+      }
+      [data-animate].is-visible {
+        opacity: 1;
+        transform: none;
+      }
+      [data-delay="1"].is-visible {
+        transition-delay: 0.08s;
+      }
+      [data-delay="2"].is-visible {
+        transition-delay: 0.16s;
+      }
+      [data-delay="3"].is-visible {
+        transition-delay: 0.24s;
+      }
+      [data-delay="4"].is-visible {
+        transition-delay: 0.32s;
+      }
+      [data-delay="5"].is-visible {
+        transition-delay: 0.4s;
+      }
+      [data-delay="6"].is-visible {
+        transition-delay: 0.48s;
+      } */
+
+      /* ── Keyframes ────────────────────────────────────────────────── */
+      @keyframes lv2-float {
+        0%,
+        100% {
+          transform: translateY(0) rotate(var(--rotation, 0deg));
+        }
+        50% {
+          transform: translateY(-20px)
+            rotate(calc(var(--rotation, 0deg) + 5deg));
+        }
+      }
+      @keyframes badge-pulse {
+        0% {
+          transform: scale(1);
+          filter: drop-shadow(0 0 0 rgba(23, 178, 106, 0.4));
+        }
+        50% {
+          transform: scale(1.15);
+          filter: drop-shadow(0 0 6px rgba(23, 178, 106, 0.6));
+        }
+        100% {
+          transform: scale(1);
+          filter: drop-shadow(0 0 0 rgba(23, 178, 106, 0.4));
+        }
+      }
+      @property --bm-radius {
+        syntax: "<length>";
+        inherits: true;
+        initial-value: 12px;
+      }
+      @keyframes demo-scale {
+        0% {
+          transform: scale(0.78);
+        }
+        40% {
+          transform: scale(1);
+        }
+        60% {
+          transform: scale(1);
+        }
+        100% {
+          transform: scale(0.78);
+        }
+      }
+
+      /* ── Responsive ───────────────────────────────────────────────── */
+      @media (max-width: 1198px) {
+        .bm__nav-btn { display: none; }
+        .bm__shield  { display: none; }
+        .bm__center {
+          max-width: calc(100% - 110px - 34px);
+        }
+        .bm__url {
+          width: 100%;
+          min-width: 405px;
+          max-width: 550px;
+        }
+        .bm__right {
+          min-width: 55px;
+          gap: 12px;
+        }
+      }
+      @media (max-width: 844px) {
+        .hero {
+          padding-top: 6.25rem;
+        }
+        .hero__demo-wrap {
+          max-width: 95vw;
+        }
+        .hero__demo-label {
+          font-size: 1.25rem;
+        }
+        .hero__demo-icon {
+          height: 2.375rem;
+        }
+        .hero__icons {
+          display: none;
+        }
+        .ap .ap__grid {
+          grid-template-columns: repeat(2, 1fr);
+          gap: 0;
+        }
+        .ap .ap__card:last-child {
+          grid-column: 1 / -1;
+          max-width: 360px;
+          margin: 0 auto;
+        }
+        .ap__title {
+          font-size: clamp(1.125rem, 3vw, 1.625rem);
+          margin-bottom: 2.5rem;
+        }
+        .lv2-topbar {
+          padding: 1.25rem 1.5rem;
+        }
+        .lv2-topbar::after {
+          background: rgba(10, 10, 10, 0.85);
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
+          height: 100%;
+        }
+      }
+      @media (max-width: 640px) {
+        .hero {
+          padding-top: 5.625rem;
+          padding-bottom: 0.625rem;
+        }
+        .hero__demo-wrap {
+          max-width: 100vw;
+          margin-left: calc(-50vw + 50%);
+          margin-right: calc(-50vw + 50%);
+        }
+        .hero__content {
+          max-width: 100%;
+          margin-top: 1.875rem;
+        }
+        .hero__title {
+          font-size: clamp(1.75rem, 8vw, 2.75rem);
+        }
+        .hero__description {
+          font-size: 1rem;
+        }
+        .hero__demo-label {
+          font-size: 1rem;
+        }
+        .hero__demo-icon {
+          height: 1.75rem;
+        }
+        .ap .ap__grid {
+          grid-template-columns: 1fr;
+          gap: 0.125rem;
+        }
+        .ap .ap__card {
+          padding: 1.5rem 1rem;
+        }
+        .ap .ap__card:last-child {
+          grid-column: auto;
+          max-width: 100%;
+        }
+        .cta__title {
+          font-size: clamp(1.25rem, 5vw, 1.75rem);
+          white-space: nowrap;
+        }
+        .cta__icon {
+          height: 3.3em;
+        }
+        .cta__desc {
+          font-size: 1rem;
+        }
+        .foot__inner {
+          flex-direction: column;
+          gap: 1.25rem;
+          text-align: center;
+        }
+        .foot__logo {
+          order: -1;
+        }
+        .foot__tagline {
+          flex: none;
+          font-size: 0.875rem;
+        }
+        .foot__social {
+          flex: none;
+          justify-content: center;
+        }
+        .ef__row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .ef__btn {
+          width: 100%;
+          min-width: unset;
+        }
+        .lv2-topbar {
+          padding: 1rem;
+        }
+        .lv2-topbar__logo svg {
+          width: 19px;
+        }
+        .lv2-topbar__tagline img {
+          width: 80px;
+          height: 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!--  TOPBAR                                                     -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <header class="lv2-topbar" aria-label="سربرگ">
+      <a href="#" class="lv2-topbar__logo" aria-label="صفحه اصلی زونکن">
+        <svg
+          width="120"
+          height="260"
+          viewBox="0 0 120 260"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            fill-rule="evenodd"
+            clip-rule="evenodd"
+            d="M118 0C119.105 0 120 0.895431 120 2V170C120 219.706 79.7056 260 30 260H2C0.895431 260 0 259.105 0 258V220H25C55.3757 220 80 195.376 80 165V100H40V160C40 171.046 31.0457 180 20 180H0V2C4.12329e-06 0.895434 0.895433 0 2 0H118ZM60 40C48.9543 40 40 48.9543 40 60C40 71.0457 48.9543 80 60 80C71.0457 80 80 71.0457 80 60C80 48.9543 71.0457 40 60 40Z"
+            fill="#FCC015"
+          />
+        </svg>
+      </a>
+      <span class="lv2-topbar__tagline">
+        <img
+          src="./assets/brand/catchphrase.svg"
+          alt="اسناد در مسیر درست"
+        />
+      </span>
+    </header>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!--  MAIN                                                       -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <main>
+      <!-- ── Hero ─────────────────────────────────────────────────── -->
+      <section class="hero" id="hero">
+        <!-- Floating icons -->
+        <div class="hero__icons" aria-hidden="true">
+          <img
+            src="./assets/images/landing/float-icon-1.svg"
+            alt=""
+            class="hero__icon hero__icon--1"
+          />
+          <img
+            src="./assets/images/landing/float-icon-2.svg"
+            alt=""
+            class="hero__icon hero__icon--2"
+          />
+          <img
+            src="./assets/images/landing/float-icon-3.svg"
+            alt=""
+            class="hero__icon hero__icon--3"
+          />
+          <img
+            src="./assets/images/landing/float-icon-4.svg"
+            alt=""
+            class="hero__icon hero__icon--4"
+          />
+          <img
+            src="./assets/images/landing/float-icon-5.svg"
+            alt=""
+            class="hero__icon hero__icon--5"
+          />
+          <img
+            src="./assets/images/landing/float-icon-6.svg"
+            alt=""
+            class="hero__icon hero__icon--6"
+          />
+          <img
+            src="./assets/images/landing/float-icon-7.svg"
+            alt=""
+            class="hero__icon hero__icon--7"
+          />
+          <img
+            src="./assets/images/landing/float-icon-8.svg"
+            alt=""
+            class="hero__icon hero__icon--8"
+          />
+          <img
+            src="./assets/images/landing/float-icon-9.svg"
+            alt=""
+            class="hero__icon hero__icon--9"
+          />
+          <img
+            src="./assets/images/landing/float-icon-10.svg"
+            alt=""
+            class="hero__icon hero__icon--10"
+          />
+        </div>
+
+        <!-- Content -->
+        <div class="lv2-container">
+          <div class="hero__content">
+            <div class="hero__badge" data-animate data-delay="1">
+              <span class="hero__badge-pill">
+                <svg
+                  class="hero__badge-dot"
+                  width="12"
+                  height="12"
+                  viewBox="0 0 12 12"
+                >
+                  <circle
+                    cx="6"
+                    cy="6"
+                    r="4.5"
+                    fill="#17B26A"
+                    stroke="#074D31"
+                    stroke-width="3"
+                  />
+                </svg>
+                <span>چه خبر؟</span>
+              </span>
+              <span>از امروز لیست انتظار باز است</span>
+            </div>
+
+            <h1 class="hero__title" data-animate data-delay="2">
+              قراردادهای خود را <span class="lv2-highlight">دقیق</span> و<br />
+              <span class="lv2-highlight">بدون ابهام</span> تنظیم کنید.
+            </h1>
+
+            <p class="hero__description" data-animate data-delay="3">
+              در <span class="lv2-highlight">زونکن</span> به قالب‌های استاندارد
+              حقوقی دسترسی دارید، اطلاعات موردنیاز را وارد می‌کنید<br />
+              و قرارداد شما در یک مسیر مشخص و شفاف تنظیم می‌شود.
+            </p>
+
+            <div class="hero__form" data-animate data-delay="4">
+              <div class="ef" id="hero-form">
+                <div class="ef__row">
+                  <input
+                    id="hero-email"
+                    type="email"
+                    placeholder="ایمیل شما"
+                    class="ef__input"
+                    dir="rtl"
+                    autocomplete="off"
+                  />
+                  <button
+                    class="btn btn--primary btn--lg ef__btn"
+                    id="hero-submit"
+                  >
+                    پیوستن به لیست انتظار
+                  </button>
+                </div>
+                <div class="ef__status" id="hero-status">
+                  <p class="ef__note" id="hero-note">
+                    دسترسی عمومی در مرحله‌ی رونمایی فعال می‌شود.<br />در حال
+                    حاضر، استفاده از <span class="lv2-highlight">زونکن</span> از
+                    طریق دعوتنامه انجام می‌شود.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Demo browser -->
+        <div class="hero__demo-wrap">
+          <div class="hero__demo" id="hero-demo" data-animate data-delay="6">
+            <div class="hero__demo-label">
+              <span>قرارداد شما، مرحله به مرحله</span>
+              <img
+                src="./assets/images/landing/approval.svg"
+                class="hero__demo-icon"
+                alt=""
+                aria-hidden="true"
+              />
+            </div>
+            <div class="bm" dir="ltr">
+              <div class="bm__chrome">
+                <div class="bm__left">
+                  <div class="bm__lights">
+                    <span class="bm__light bm__light--red"></span>
+                    <span class="bm__light bm__light--yellow"></span>
+                    <span class="bm__light bm__light--green"></span>
+                  </div>
+                  <!-- Back button -->
+                  <button class="bm__nav-btn bm__nav-btn--disabled" disabled aria-label="back">
+                    <svg width="9" height="15" viewBox="0 0 9 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.82324 14.1943L0.240723 7.76953C0.0830078 7.61182 0 7.4209 0 7.21338C0 6.99756 0.0913086 6.79004 0.249023 6.65723L6.82324 0.224121C6.96436 0.0830078 7.14697 0 7.36279 0C7.79443 0 8.11816 0.332031 8.11816 0.763672C8.11816 0.962891 8.03516 1.16211 7.90234 1.30322L1.85938 7.21338L7.90234 13.1235C8.03516 13.2646 8.11816 13.4556 8.11816 13.6631C8.11816 14.0947 7.79443 14.4185 7.36279 14.4185C7.14697 14.4185 6.96436 14.3354 6.82324 14.1943Z" fill="#737373"/></svg>
+                  </button>
+                  <!-- Forward button -->
+                  <button class="bm__nav-btn bm__nav-btn--disabled" disabled aria-label="forward">
+                    <svg width="9" height="15" viewBox="0 0 9 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0.755371 14.4268C0.971191 14.4268 1.15381 14.3438 1.29492 14.2026L7.87744 7.76953C8.03516 7.61182 8.11816 7.4209 8.11816 7.21338C8.11816 6.99756 8.03516 6.79834 7.87744 6.65723L1.30322 0.232422C1.15381 0.0830078 0.971191 0 0.755371 0C0.32373 0 0 0.332031 0 0.763672C0 0.962891 0.0830078 1.16211 0.21582 1.30322L6.25879 7.21338L0.21582 13.1235C0.0830078 13.2646 0 13.4556 0 13.6631C0 14.0947 0.32373 14.4268 0.755371 14.4268Z" fill="#BFBFBF"/></svg>
+                  </button>
+                </div>
+                <!-- Shield: absolutely positioned just left of URL bar -->
+                <svg class="bm__shield" width="14" height="17" viewBox="0 0 14 17" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6.89795 16.7676C7.03076 16.7676 7.24658 16.7178 7.4541 16.6016C12.1772 13.9536 13.7959 12.833 13.7959 9.80322V3.45312C13.7959 2.58154 13.4224 2.30762 12.7168 2.00879C11.7373 1.60205 8.57471 0.464844 7.59521 0.124512C7.37109 0.0498047 7.13037 0 6.89795 0C6.66553 0 6.4248 0.0664062 6.20898 0.124512C5.22949 0.406738 2.05859 1.61035 1.0791 2.00879C0.381836 2.29932 0 2.58154 0 3.45312V9.80322C0 12.833 1.62695 13.9453 6.3418 16.6016C6.55762 16.7178 6.76514 16.7676 6.89795 16.7676ZM7.22998 1.41113C8.4834 1.90918 10.9155 2.78906 12.2021 3.229C12.4263 3.31201 12.4761 3.42822 12.4761 3.71045V9.49609C12.4761 12.061 11.2476 12.7334 7.4126 15.0659C7.17188 15.2153 7.03906 15.2568 6.90625 15.2651V1.33643C6.98926 1.33643 7.09717 1.36133 7.22998 1.41113Z" fill="currentColor"/></svg>
+                <div class="bm__center">
+                  <div class="bm__url">
+                    <div class="bm__url-inner">
+                      <!-- Lock icon -->
+                      <svg width="8" height="12" viewBox="0 0 8 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1.125 11.4316H6.70312C7.45898 11.4316 7.82812 11.0566 7.82812 10.2363V5.93555C7.82812 5.19727 7.52344 4.81641 6.89648 4.75195V3.27539C6.89648 1.06641 5.44922 0 3.91406 0C2.37891 0 0.931641 1.06641 0.931641 3.27539V4.78125C0.357422 4.86914 0 5.24414 0 5.93555V10.2363C0 11.0566 0.369141 11.4316 1.125 11.4316ZM1.875 3.15234C1.875 1.68164 2.81836 0.902344 3.91406 0.902344C5.00977 0.902344 5.95312 1.68164 5.95312 3.15234V4.74609L1.875 4.75195V3.15234Z" fill="#9E9E9E"/></svg>
+                      <span class="bm__url-text" id="browser-url">zoonkan.com/templates/</span>
+                    </div>
+                    <!-- Reload button -->
+                    <button class="bm__reload-btn" id="bm-reload-btn" aria-label="reload">
+                      <svg class="bm__url-reload" id="bm-reload-icon" width="11" height="13" viewBox="0 0 11 13" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.96289 5.85352C5.10938 5.85352 5.2207 5.80664 5.30273 5.71875L7.7168 3.29297C7.82227 3.19336 7.86328 3.07617 7.86328 2.94141C7.86328 2.8125 7.81055 2.68359 7.7168 2.58984L5.30273 0.140625C5.2207 0.046875 5.10352 0 4.96289 0C4.69922 0 4.5 0.210938 4.5 0.480469C4.5 0.603516 4.54688 0.720703 4.62891 0.814453L6.19336 2.34961C5.85938 2.29102 5.51953 2.25586 5.17969 2.25586C2.30859 2.25586 0 4.55859 0 7.42969C0 10.3066 2.30859 12.6152 5.17969 12.6152C8.05078 12.6152 10.3535 10.3066 10.3535 7.42969C10.3535 7.14844 10.1543 6.94336 9.86719 6.94336C9.5918 6.94336 9.41016 7.14844 9.41016 7.42969C9.41016 9.78516 7.5293 11.6719 5.17969 11.6719C2.83008 11.6719 0.943359 9.78516 0.943359 7.42969C0.943359 5.08008 2.83008 3.19922 5.17969 3.19922C5.625 3.19922 6.03516 3.23438 6.38672 3.31055L4.63477 5.05078C4.54688 5.14453 4.5 5.26172 4.5 5.38477C4.5 5.6543 4.69922 5.85352 4.96289 5.85352Z" fill="#797979"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="bm__right" aria-hidden="true">
+                  <!-- Plus (new tab) -->
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6.84814 13.9785C7.25488 13.9785 7.59521 13.6548 7.59521 13.2563V7.73633H12.9575C13.356 7.73633 13.6963 7.396 13.6963 6.98926C13.6963 6.58252 13.356 6.25049 12.9575 6.25049H7.59521V0.722168C7.59521 0.32373 7.25488 0 6.84814 0C6.44141 0 6.10938 0.32373 6.10938 0.722168V6.25049H0.73877C0.340332 6.25049 0 6.58252 0 6.98926C0 7.396 0.340332 7.73633 0.73877 7.73633H6.10938V13.2563C6.10938 13.6548 6.44141 13.9785 6.84814 13.9785Z" fill="#737373"/></svg>
+                  <!-- Copy -->
+                  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.60645 13.5469H4.02588V14.8169C4.02588 16.5269 4.88916 17.3901 6.63232 17.3901H14.9663C16.6929 17.3901 17.5645 16.5269 17.5645 14.8169V6.4165C17.5645 4.70654 16.6929 3.84326 14.9663 3.84326H13.5386V2.57324C13.5386 0.863281 12.667 0 10.9404 0H2.60645C0.863281 0 0 0.863281 0 2.57324V10.9736C0 12.6836 0.863281 13.5469 2.60645 13.5469ZM2.62305 12.2104C1.79297 12.2104 1.33643 11.7622 1.33643 10.8989V2.64795C1.33643 1.78467 1.79297 1.33643 2.62305 1.33643H10.9155C11.7373 1.33643 12.2021 1.78467 12.2021 2.64795V3.84326H6.63232C4.88916 3.84326 4.02588 4.69824 4.02588 6.4165V12.2104H2.62305ZM6.64893 16.0537C5.82715 16.0537 5.3623 15.6055 5.3623 14.7422V6.49121C5.3623 5.62793 5.82715 5.17969 6.64893 5.17969H14.9414C15.7632 5.17969 16.228 5.62793 16.228 6.49121V14.7422C16.228 15.6055 15.7632 16.0537 14.9414 16.0537H6.64893Z" fill="#737373"/></svg>
+                </div>
+              </div>
+              <div class="bm__body">
+                <!-- ContractFlow embedded as iframe (the Vue app) -->
+                <iframe
+                  src="contract-flow.html"
+                  class="bm__iframe"
+                  title="جریان قرارداد زونکن"
+                  id="contract-iframe"
+                ></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── Approach ──────────────────────────────────────────────── -->
+      <section class="ap" id="approach">
+        <div class="lv2-container">
+          <h2 class="ap__title" data-animate data-delay="1">
+            این مسیر بر پایه‌ی استانداردهای حقوقی شکل گرفته تا تنظیم قرارداد،
+            <span class="lv2-highlight">شفاف</span>،
+            <span class="lv2-highlight">دقیق</span> و
+            <span class="lv2-highlight">امن</span> باشد.
+          </h2>
+
+          <div class="ap__grid">
+            <div class="ap__card" data-animate data-delay="2">
+              <div class="ap__icon">
+                <img
+                  src="./assets/images/landing/path.svg"
+                  alt=""
+                  aria-hidden="true"
+                />
+              </div>
+              <h3 class="ap__card-title">ساختارهای استاندارد</h3>
+              <p class="ap__card-text">
+                قالب‌ها بر اساس چارچوب‌های حقوقی رایج<br />
+                و قابل اتکا تنظیم شده‌اند.
+              </p>
+            </div>
+
+            <div class="ap__card" data-animate data-delay="3">
+              <div class="ap__icon">
+                <img
+                  src="./assets/images/landing/structure.svg"
+                  alt=""
+                  aria-hidden="true"
+                />
+              </div>
+              <h3 class="ap__card-title">مسیر شفاف تنظیم اسناد</h3>
+              <p class="ap__card-text">
+                از ورود اطلاعات تا نسخه‌ی نهایی<br />هر مرحله مشخص و قابل پیگیری
+                است.
+              </p>
+            </div>
+
+            <div class="ap__card" data-animate data-delay="4">
+              <div class="ap__icon">
+                <img
+                  src="./assets/images/landing/security.svg"
+                  alt=""
+                  aria-hidden="true"
+                />
+              </div>
+              <h3 class="ap__card-title">طراحی با رویکرد امنیت</h3>
+              <p class="ap__card-text">
+                داده‌ها به‌صورت تفکیک‌شده و رمزنگاری‌شده نگه‌داری می‌شوند و فایل
+                نهایی تنها هنگام نیاز تولید می‌شود.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── CTA ────────────────────────────────────────────────────── -->
+      <section class="cta" id="cta">
+        <div class="lv2-container lv2-container--narrow">
+          <div class="cta__inner">
+            <div class="cta__title-row" data-animate data-delay="1">
+              <h2 class="cta__title">همراه اولین‌ها در این مسیر باشید.</h2>
+              <img
+                src="./assets/images/landing/announcement.svg"
+                class="cta__icon"
+                alt=""
+                aria-hidden="true"
+              />
+            </div>
+
+            <p class="cta__desc" data-animate data-delay="2">
+              برای دسترسی زودتر و دریافت به‌روزرسانی‌ها، به لیست انتظار
+              بپیوندید.
+            </p>
+
+            <div data-animate data-delay="3">
+              <div class="ef" id="cta-form">
+                <div class="ef__row">
+                  <input
+                    id="cta-email"
+                    type="email"
+                    placeholder="ایمیل شما"
+                    class="ef__input"
+                    dir="rtl"
+                    autocomplete="off"
+                  />
+                  <button
+                    class="btn btn--primary btn--lg ef__btn"
+                    id="cta-submit"
+                  >
+                    می‌خواهم همراه باشم.
+                  </button>
+                </div>
+                <div class="ef__status" id="cta-status">
+                  <p class="ef__note" id="cta-note">
+                    پس از فعال‌شدن دسترسی، دعوتنامه برای شما ارسال خواهد شد.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!--  FOOTER                                                     -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <footer class="foot">
+      <div class="lv2-container">
+        <div class="foot__inner">
+          <p class="foot__tagline">طراحی شده برای ایران</p>
+          <a href="#" class="foot__logo">
+            <img src="./assets/brand/footer-logo.svg" alt="زونکن" />
+          </a>
+          <div class="foot__social">
+            <a
+              href="https://x.com/zoonkanapp"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="توییتر"
+            >
+              <img
+                src="./assets/social/x-social.svg"
+                alt=""
+                aria-hidden="true"
+              />
+            </a>
+            <a
+              href="https://www.linkedin.com/company/zoonkan/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="لینکدین"
+            >
+              <img
+                src="./assets/social/social-linkedin.svg"
+                alt=""
+                aria-hidden="true"
+              />
+            </a>
+            <a
+              href="https://www.instagram.com/zoonkanapp"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="اینستاگرام"
+            >
+              <img
+                src="./assets/social/social-instagram.svg"
+                alt=""
+                aria-hidden="true"
+              />
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <!--  SCRIPT                                                     -->
+    <!-- ═══════════════════════════════════════════════════════════ -->
+    <script>
+      // ── Scroll animation ──────────────────────────────────────────
+      (function () {
+        const obs = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target
+                  .querySelectorAll("[data-animate]")
+                  .forEach((el) => el.classList.add("is-visible"));
+                // also animate the section itself if it has data-animate
+                if (e.target.hasAttribute("data-animate"))
+                  e.target.classList.add("is-visible");
+                obs.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.1 },
+        );
+
+        document.querySelectorAll("section").forEach((s) => obs.observe(s));
+
+        // Trigger hero immediately
+        document
+          .querySelector(".hero")
+          .querySelectorAll("[data-animate]")
+          .forEach((el) => {
+            setTimeout(
+              () => el.classList.add("is-visible"),
+              80 * parseInt(el.dataset.delay || 1),
+            );
+          });
+      })();
+
+      // ── Email forms ──────────────────────────────────────────────
+      function setupForm(emailId, submitId, statusId, noteId) {
+        const input = document.getElementById(emailId);
+        const btn = document.getElementById(submitId);
+        const status = document.getElementById(statusId);
+        const note = document.getElementById(noteId);
+
+        if (!input || !btn) return;
+
+        function validate(v) {
+          return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+        }
+
+        btn.addEventListener("click", async () => {
+          input.classList.remove("ef__input--error");
+          if (!validate(input.value)) {
+            input.classList.add("ef__input--error");
+            if (note) {
+              note.textContent = "لطفا یک نشانی ایمیل معتبر وارد کنید.";
+              note.className = "ef__error";
+            }
+            return;
+          }
+          btn.disabled = true;
+          btn.classList.add("btn--loading");
+          btn.innerHTML = '<span class="btn__inner"><span>در حال ارسال</span><span class="btn__dots"><span></span><span></span><span></span></span></span>';
+          await new Promise((r) => setTimeout(r, 1200));
+          btn.classList.remove("btn--loading");
+          btn.innerHTML = "شما در لیست هستید.";
+          input.disabled = true;
+          if (note) {
+            note.innerHTML =
+              "ایمیل شما ثبت شد.<br/>پس از فعال‌شدن دسترسی، دعوتنامه برای شما ارسال خواهد شد.";
+            note.className = "ef__note ef__note--success";
+          }
+        });
+      }
+
+      setupForm("hero-email", "hero-submit", "hero-status", "hero-note");
+      setupForm("cta-email", "cta-submit", "cta-status", "cta-note");
+
+      // ── URL typewriter from iframe messages ──────────────────────
+      const urlEl = document.getElementById("browser-url");
+      const iframeEl = document.getElementById("contract-iframe");
+      const btnBack    = document.querySelector('.bm__nav-btn[aria-label="back"]');
+      const btnForward = document.querySelector('.bm__nav-btn[aria-label="forward"]');
+      const btnReload  = document.getElementById("bm-reload-btn");
+      const reloadIcon = document.getElementById("bm-reload-icon");
+
+      // ── History stack ─────────────────────────────────────────────
+      const urlHistory = ["zoonkan.com/templates/"];
+      let histIdx = 0;
+
+      function updateNavBtns() {
+        if (histIdx > 0) {
+          btnBack.disabled = false;
+          btnBack.classList.remove("bm__nav-btn--disabled");
+        } else {
+          btnBack.disabled = true;
+          btnBack.classList.add("bm__nav-btn--disabled");
+        }
+        if (histIdx < urlHistory.length - 1) {
+          btnForward.disabled = false;
+          btnForward.classList.remove("bm__nav-btn--disabled");
+        } else {
+          btnForward.disabled = true;
+          btnForward.classList.add("bm__nav-btn--disabled");
+        }
+      }
+
+      let typeTimer;
+      function typeUrl(target) {
+        clearTimeout(typeTimer);
+        let i = 0;
+        const tick = () => {
+          urlEl.textContent = target.slice(0, i);
+          i++;
+          if (i <= target.length)
+            typeTimer = setTimeout(tick, 38 + Math.random() * 22);
+        };
+        typeTimer = setTimeout(tick, 300);
+      }
+
+      // ── Listen for url-change from iframe ─────────────────────────
+      window.addEventListener("message", (e) => {
+        if (e.data && e.data.type === "url-change") {
+          const url = e.data.url;
+          // Push to history (truncate forward stack)
+          urlHistory.splice(histIdx + 1);
+          urlHistory.push(url);
+          histIdx = urlHistory.length - 1;
+          updateNavBtns();
+          typeUrl(url);
+        }
+      });
+
+      // ── Back button: tell iframe to go back via message ───────────
+      btnBack.addEventListener("click", () => {
+        if (histIdx <= 0) return;
+        histIdx--;
+        updateNavBtns();
+        typeUrl(urlHistory[histIdx]);
+        iframeEl.contentWindow.postMessage({ type: "nav-back" }, "*");
+      });
+
+      // ── Forward button ────────────────────────────────────────────
+      btnForward.addEventListener("click", () => {
+        if (histIdx >= urlHistory.length - 1) return;
+        histIdx++;
+        updateNavBtns();
+        typeUrl(urlHistory[histIdx]);
+        iframeEl.contentWindow.postMessage({ type: "nav-forward" }, "*");
+      });
+
+      // ── Reload button ─────────────────────────────────────────────
+      btnReload.addEventListener("click", () => {
+        reloadIcon.style.animation = "none";
+        reloadIcon.offsetHeight; // reflow
+        reloadIcon.style.animation = "bm-spin 0.6s linear";
+        iframeEl.contentWindow.postMessage({ type: "nav-reload" }, "*");
+        setTimeout(() => { reloadIcon.style.animation = ""; }, 650);
+      });
+
+      // Init
+      updateNavBtns();
+      typeUrl("zoonkan.com/templates/");
+    </script>
+  </body>
+</html>
